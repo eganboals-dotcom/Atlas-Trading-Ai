@@ -1,4 +1,4 @@
-import { lstatSync, realpathSync, mkdirSync, readdirSync, writeFileSync, renameSync, unlinkSync } from 'node:fs';
+import { lstatSync, realpathSync, mkdirSync, readdirSync, writeFileSync, renameSync, unlinkSync, openSync, fsyncSync, closeSync } from 'node:fs';
 import { dirname, isAbsolute, relative, resolve, sep } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { randomUUID } from 'node:crypto';
@@ -28,7 +28,10 @@ export function writeProjectFile(path, content) {
   mkdirSync(dirname(destination), { recursive: true });
   const temporary = projectPath(`${destination}.${randomUUID()}.tmp`);
   try {
-    writeFileSync(temporary, content, { flag: 'wx' });
+    // The data reaches the disk before the rename: on Nov 20 a crash left data/maker/state.json renamed but all zero bytes, and
+    // the engine stopped at every start until it was moved aside.
+    const fd = openSync(temporary, 'wx');
+    try { writeFileSync(fd, content); fsyncSync(fd); } finally { closeSync(fd); }
     renameSync(temporary, destination);
   } finally {
     if (lstatSync(temporary, { throwIfNoEntry: false })) unlinkSync(temporary);

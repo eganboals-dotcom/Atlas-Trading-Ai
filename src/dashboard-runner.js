@@ -24,9 +24,14 @@ function spawnAgent(name, args) {
 }
 
 // Owns the processes Start engine starts: the market-data loop (also the quoting engine's paper loop, in data/maker) and the paper agents.
-export function createDashboardRunner({ launch = () => fork('scripts/kalshi-gameday.js',
-  ['--dashboard', '--feed', '--until=never', '--out=data/maker'],
-  { cwd: PROJECT_ROOT, windowsHide: true, stdio: ['ignore', 'ignore', 'ignore', 'ipc'] }), agents = PAPER_AGENTS, launchAgent = spawnAgent } = {}) {
+// The scanner's errors go to data/maker/gameday.err.log, so one that exits at start says why.
+function launchScanner() {
+  mkdirSync(projectPath('data/maker'), { recursive: true });
+  const err = openSync(projectPath('data/maker/gameday.err.log'), 'a');
+  try { return fork('scripts/kalshi-gameday.js', ['--dashboard', '--feed', '--until=never', '--out=data/maker'], { cwd: PROJECT_ROOT, windowsHide: true, stdio: ['ignore', 'ignore', err, 'ipc'] }); }
+  finally { closeSync(err); }
+}
+export function createDashboardRunner({ launch = launchScanner, agents = PAPER_AGENTS, launchAgent = spawnAgent } = {}) {
   let child = null, stopping = null;
   const running = new Map(); // agent name -> its process
   let data = { running: false, phase: 'idle', hits: [], hitCount: 0, near: [], tracked: [], errors: [], events: 0, markets: 0, agentErrors: [] };
