@@ -53,7 +53,7 @@ test('MM replay ignores an unfinished final line and rows older than seven days'
     close_time: new Date(Date.now() + 86400000).toISOString(), fee_type: 'quadratic', fee_multiplier: 1 });
   const now = Date.now();
   writeProjectFile(`${out}/books.jsonl`, [row(now - 8 * 86400000, .4, .46), row(now - 20000, .48, .54), row(now - 10000, .46, .49)].join('\n') + '\n{"ticker":"T","ti');
-  const child = spawnSync(process.execPath, ['scripts/kalshi-mm-sim.js', out], { cwd: PROJECT_ROOT, encoding: 'utf8' });
+  const child = spawnSync(process.execPath, ['scripts/kalshi-mm-sim.js', out, '--no-heartbeat'], { cwd: PROJECT_ROOT, encoding: 'utf8' });
   assert.equal(child.status, 0, child.stderr);
   const result = JSON.parse(readFileSync(projectPath(`${out}/mm-sim.json`), 'utf8'));
   assert.equal(result.equity.length, 2);
