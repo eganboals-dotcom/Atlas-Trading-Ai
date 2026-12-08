@@ -8,14 +8,15 @@ import { PROJECT_ROOT, projectPath } from './files.js';
 // need 98¢ or more, since a discount on a decided player market is the market pricing a review. The loss breaker's two 24-hour
 // pauses (a day's losses past --daily-loss, and a series and side after a loss) are off for every paper agent since Nov 15, so a
 // loss never costs a day of paper trades; they go back on (game-watch --daily-loss=300, score-watch 50, station-watch 25) before
-// any real order. The cap goes back to 50 if 98¢ player buys run worse than 1 full loss in 53. Reward-maker runs outside the
+// any real order. The cap goes back to 50 if 98¢ player buys run worse than 1 full loss in 53: on 2026-12-07 they stood at 17 in 799
+// (1 in 47, −$22 settled; team buys under 98¢ made +$127), so the player cap is 50. Reward-maker runs outside the
 // split until its rewards beat its fills. Poly-signal (Kalshi winners priced off Polymarket US) runs
 // outside the split on its own $500 until its live results and offered sizes say how much it can carry. Longshot-watch is off: the favorite-longshot fade fails on four years of data and lost live.
 // Score-watch's cap went from 50 to 100 on 2026-12-07: 52 of 216 buys hit 50 with more offered (median 200), and the capped
 // buys settled +$72 on 45. The split budget still bounds what it holds.
 // Favorites-watch (80-99c politics-econ favorites, the one cell family the fixed edge test kept) runs outside the split, one contract a market.
 const NO_PAUSE = ['--daily-loss=off', '--loss-pause=off'];
-export const PAPER_AGENTS = [['game-watch', ['--budget=split', '--contracts=400', '--player-contracts=100', '--player-min-price=0.98', ...NO_PAUSE]], ['station-watch', ['--budget=split', '--contracts=10', ...NO_PAUSE]],
+export const PAPER_AGENTS = [['game-watch', ['--budget=split', '--contracts=400', '--player-contracts=50', '--player-min-price=0.98', ...NO_PAUSE]], ['station-watch', ['--budget=split', '--contracts=10', ...NO_PAUSE]],
   ['reward-maker', ['--size=25', '--markets=12']], ['score-watch', ['--budget=split', '--contracts=100', ...NO_PAUSE]],
   ['poly-signal', ['--budget=500', '--contracts=25', ...NO_PAUSE]], ['favorites-watch', []], ['rebalance', []]];
 function spawnAgent(name, args) {
