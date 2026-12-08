@@ -14,6 +14,9 @@ concurrency:
 jobs:
   scan:
     runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: trading
     timeout-minutes: 15
     steps:
       - uses: actions/checkout@v4
@@ -21,11 +24,11 @@ jobs:
         with:
           node-version: 22
       - name: Test
-        run: node --test
+        run: node --test "test/**/*.test.js"
       - name: Restore uncommitted book snapshots
         uses: actions/cache/restore@v4
         with:
-          path: research/kalshi/books.jsonl
+          path: trading/research/kalshi/books.jsonl
           key: mm-books-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
           restore-keys: mm-books-${{ github.ref_name }}-
       - name: Scan
@@ -33,7 +36,7 @@ jobs:
       - name: Save book snapshots between scans
         uses: actions/cache/save@v4
         with:
-          path: research/kalshi/books.jsonl
+          path: trading/research/kalshi/books.jsonl
           key: mm-books-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
       - name: Dry run
         run: node scripts/kalshi-dryrun.js
