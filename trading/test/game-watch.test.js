@@ -180,6 +180,13 @@ test('an event code is matched only when the game codes spell it well', () => {
   assert.equal(matchEvent(parseMarket('KXNCAAMBTOTAL-26NOV03CLEVMIZZ-150'), index)?.eventId, '2');
 });
 
+test('a rematch the next day is not matched to the live game of the night before', () => {
+  const index = gameIndex([{ league: 'nba', date: '2026-11-16', awayCode: 'POR', homeCode: 'MIN', eventId: '7' }]);
+  assert.equal(matchEvent(parseMarket('KXNBATOTAL-26NOV16PORMIN-220'), index)?.eventId, '7');
+  assert.equal(matchEvent(parseMarket('KXNBATOTAL-26NOV17PORMIN-220'), index), null);
+  assert.equal(matchEvent(parseMarket('KXNBATOTAL-26NOV15PORMIN-220'), index)?.eventId, '7');  // listed a day early: still the game
+});
+
 test('a core-API play with an empty participant keeps the others', () => {
   const p = corePlay({ participants: [null, { order: 1, athlete: { $ref: 'http://x/athletes/7?lang=en' } }] }, 'ncaab');
   assert.deepEqual(p.participants, [{ athlete: { id: '7' } }]);

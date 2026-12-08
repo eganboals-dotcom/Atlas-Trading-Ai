@@ -1,7 +1,7 @@
 // Game-watch (sports department): the moment a live game decides a Kalshi market. A game total, team total or player count can
 // only go up, so once ESPN's play-by-play shows it at the threshold, Yes has won. At the final whistle (ESPN's end-of-game play)
 // every winner, spread and game total still short of its line is decided too. NBA, NFL, NHL and college. Research only; no orders.
-import { LEAGUES, codeSimilarity, matchGame, teamCode } from './fair-odds.js';
+import { LEAGUES, codeSimilarity, matchGame, teamCode, tickerDate } from './fair-odds.js';
 
 // Series -> what they count. Totals and team totals are points (goals in hockey), over the whole game or the listed periods
 // (overtime counts only for whole-game markets); player markets are a game stat. "N" in the ticker means N or more (219 paid on 220
@@ -69,6 +69,10 @@ export function matchEvent(market, index) {
   for (const k of [3, 2, 4, 5]) {
     const match = matchGame(`${LEAGUES[market.league].series}-${market.dateCode}${market.teams}-${market.teams.slice(0, k)}`, index);
     if (match?.league !== market.league || !match.isAway) continue;
+    // Never a game played before the market's date: on Nov 16 a POR at MIN game's live score was matched to the Nov 17 rematch's
+    // markets (21 paper losses), since matchGame allows a day either side. A game a day after its listed date (AF at PAC, PSU at
+    // ASU in November) is still matched.
+    if (match.game.date < tickerDate(market.dateCode)) continue;
     const a = teamCode(match.game.awayCode), h = teamCode(match.game.homeCode);
     if (Math.max(fit(market.teams, a, h), fit(market.teams, h, a)) >= 4) return match.game;
   }
