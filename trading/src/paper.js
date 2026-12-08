@@ -18,7 +18,8 @@ export const LEDGERS = [{ agent: 'gap-taker', trades: 'gap-taker.jsonl', settled
   { agent: 'game-watch', trades: 'game-watch.jsonl', settled: 'game-settled.jsonl' },
   { agent: 'longshot', trades: 'longshot.jsonl', settled: 'longshot-settled.jsonl' },
   { agent: 'score-watch', trades: 'score-watch.jsonl', settled: 'score-settled.jsonl' },
-  { agent: 'poly-signal', trades: 'poly-signal.jsonl', settled: 'poly-signal-settled.jsonl' }];
+  { agent: 'poly-signal', trades: 'poly-signal.jsonl', settled: 'poly-signal-settled.jsonl' },
+  { agent: 'favorites', trades: 'favorites.jsonl', settled: 'favorites-settled.jsonl' }];
 
 // Kalshi allows about 10 requests a second and the download uses all of it, so live agents wait while the download runs or while
 // the model run's waiter is still in its waiting or retry phase (its maker heartbeat says 'waiting').
