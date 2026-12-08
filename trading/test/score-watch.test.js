@@ -17,6 +17,8 @@ test('tennis kinds come from the series name, EXACTMATCH before MATCH', () => {
   assert.equal(soccerKind('KXAFCONTEAMTOTAL'), 'TEAMTOTAL');
   assert.equal(soccerKind('KXBRASILEIROB1H'), '1H');
   assert.equal(soccerKind('KXEFLL1GAME'), 'GAME');
+  assert.equal(soccerKind('KXLIGUE12HTOTAL'), null);  // second-half goals only: not readable from the match score
+  assert.equal(soccerKind('KXEPL2HTOTAL'), null);
 });
 
 test('a tennis set, a games total passed and an impossible exact score are decided mid-match; the rest wait for a normal finish', () => {

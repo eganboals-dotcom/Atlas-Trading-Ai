@@ -17,7 +17,9 @@ const TENNIS_KINDS = ['SETWINNER', 'GTOTAL', 'GSPREAD', 'EXACTMATCH', 'MATCH'];
 const SOCCER_KINDS = ['1HSPREAD', '1HTOTAL', '1HBTTS', 'TEAMTOTAL', 'SPREAD', 'TOTAL', 'BTTS', 'SCORE', 'FTTS', 'GAME', '1H'];
 export const seriesOf = ticker => ticker.split('-')[0];
 export const tennisKind = series => TENNIS_KINDS.find(k => series.endsWith(k)) ?? null;
-export const soccerKind = series => SOCCER_KINDS.find(k => series.endsWith(k)) ?? null;
+// Second-half markets (2HTOTAL and the like) count second-half goals only, which the feed does not give: they end in TOTAL too and
+// were read as full-match totals until 2026-12-07 (Ligue 1, Bundesliga and Serie A 2H totals lost about $98), so they are skipped.
+export const soccerKind = series => /2H[A-Z]*$/.test(series) ? null : SOCCER_KINDS.find(k => series.endsWith(k)) ?? null;
 
 // Tennis from a live_data details object: each player's games per set (a tiebreak set counts 7-6), sets won, total games so far,
 // and whether the match ended normally (the winner reached the sets needed). bestOf comes from the milestone.
