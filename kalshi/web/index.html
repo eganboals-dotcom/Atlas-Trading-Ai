@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pascal Markets | Trading desk</title>
+  <link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+  <aside class="rail" aria-label="Workspace">
+    <a class="monogram" href="#overview" aria-label="Pascal overview">p<span>·</span></a>
+    <a class="rail-link active" href="#overview" aria-label="Overview"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 4h6v6H4zM14 4h6v6h-6zM4 14h6v6H4zM14 14h6v6h-6z"/></svg></a>
+    <a class="rail-link" href="#departments" aria-label="Department leaderboard"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V10M12 20V4M19 20v-7"/></svg></a>
+    <a class="rail-link" href="#workspace" aria-label="Opportunities and trades"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="m3 17 6-6 4 3 8-10M16 4h5v5"/></svg></a>
+    <a class="rail-link" href="#engine" aria-label="Engine status"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 12h3l3-7 4 14 3-7h3"/></svg></a>
+    <span class="rail-bottom" title="Local workspace">↳</span>
+  </aside>
+  <div class="shell">
+    <header class="topbar"><a class="brand" href="#overview"><span class="logo" aria-hidden="true"></span>PASCAL<span>MARKETS</span></a>
+      <span class="workspace-name">Trading desk <span class="slash">/</span> Kalshi</span>
+      <div class="header-right"><span id="live-chip" class="chip"><span class="dot" aria-hidden="true"></span><span id="live-text">IDLE</span></span><span class="chip">SIMULATION · NO ORDERS</span><time id="clock">—</time></div>
+    </header>
+    <main id="overview">
+      <section class="desk-heading">
+        <div><div class="breadcrumb">Workspace / Overview</div><h1>The trading desk<span class="title-dot">.</span></h1><p id="status" role="status">Ready when it matters. Press Start engine to begin.</p></div>
+        <button id="engine-toggle" class="engine-toggle" type="button" aria-pressed="false"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 3v9M6 6a9 9 0 1 0 12 0"/></svg><span id="toggle-label">Start engine</span></button>
+      </section>
+      <section class="metrics" aria-label="Desk summary">
+        <div class="metric"><span>Simulated P&amp;L</span><strong id="pnl">—</strong><small id="pnl-note">Awaiting a simulator report</small><svg class="metric-glyph" viewBox="0 0 60 30" aria-hidden="true"><path d="M2 24h12l7-8 9 3 10-13h16"/></svg></div>
+        <div class="metric"><span>Opportunities now</span><strong id="hit-count">0</strong><small>After fees and margin checks</small><span class="metric-symbol">↗</span></div>
+        <div class="metric"><span>Model positions</span><strong id="position-count">0</strong><small>Simulated inventory only</small><span class="metric-symbol">▤</span></div>
+        <div class="metric"><span>Dry-run checks</span><strong id="trade-count">0</strong><small id="trade-note">No recorded price checks</small><span class="metric-symbol">⇄</span></div>
+      </section>
+      <section class="panel departments-panel" id="paper-test" aria-labelledby="paper-title">
+        <div class="panel-heading"><div><span class="section-kicker">Paper test / live</span><h2 id="paper-title">The paper split</h2></div><span class="quiet-tag" id="paper-total">Reading the paper test</span></div>
+        <div class="account-note">Paper only: no orders. Budgets come from the nightly rebalance at midnight Pacific; P&amp;L counts settled trades since the test began. Refreshed every 15 seconds.</div>
+        <div id="paper-table" class="table-wrap"></div>
+      </section>
+      <section class="panel departments-panel" id="departments" aria-labelledby="departments-title">
+        <div class="panel-heading"><div><span class="section-kicker">Departments / history test</span><h2 id="departments-title">The leaderboard</h2></div><span class="quiet-tag" id="departments-total">No department report yet</span></div>
+        <div class="account-note">Research only: each row is a history test, and no department places orders yet. A switch is saved now and takes effect once the paper-trading loop runs.</div>
+        <div id="departments-table" class="table-wrap"></div>
+      </section>
+      <section class="panel department-panel" id="department-detail" aria-labelledby="department-title" hidden>
+        <div class="panel-heading"><div><span class="section-kicker">Department</span><h2 id="department-title" tabindex="-1">—</h2></div><button type="button" id="department-close" class="close-button">Close</button></div>
+        <p id="department-summary" class="department-summary"></p>
+        <h3 class="sub-heading">Agents</h3><div id="department-agents" class="table-wrap"></div>
+        <h3 class="sub-heading">Live paper trades</h3><div id="department-paper" class="table-wrap"></div>
+        <div class="department-columns">
+          <div><h3 class="sub-heading">Activity</h3><div id="department-activity" class="table-wrap"></div></div>
+          <div><h3 class="sub-heading">Newest history-test trades</h3><div id="department-trades" class="table-wrap"></div></div>
+        </div>
+      </section>
+      <section class="panel performance-panel" aria-labelledby="performance-title">
+        <div class="panel-heading"><div><span class="section-kicker">Performance / simulation</span><h2 id="performance-title">The equity desk</h2></div><div class="segmented" aria-label="P&L period"><button type="button" id="pnl-day" class="selected" aria-pressed="true">Today</button><button type="button" id="pnl-all" aria-pressed="false">All recorded</button></div></div>
+        <div class="pnl-layout"><div class="pnl-breakdown">
+          <div class="pnl-total"><span id="pnl-period-label">Daily net P&amp;L</span><strong id="performance-net">—</strong></div>
+          <dl><div><dt>Realized <span title="Profit on closed model inventory, with all trading fees expensed when incurred.">ⓘ</span></dt><dd id="performance-realized">—</dd></div><div><dt id="unrealized-label">Unrealized change <span title="Today's change in marked profit on open inventory. Closing a position transfers P&L into realized profit.">ⓘ</span></dt><dd id="performance-unrealized">—</dd></div><div><dt>Open unrealized · latest mark</dt><dd id="open-unrealized">—</dd></div></dl>
+          <p id="pnl-asof">Awaiting recorded accounting</p><p class="pnl-explainer">Realized includes fees. Unrealized marks open inventory at its exit price, less the fee to close it. All recorded covers the available model history.</p>
+        </div><div class="pnl-visual"><svg id="pnl-chart" viewBox="0 0 800 300" role="img" aria-label="Simulated equity chart"></svg><p id="pnl-chart-note">No P&amp;L observations recorded.</p></div></div>
+        <div class="account-note">Simulation only. Real account P&amp;L is not connected. Daily figures use America/Los_Angeles.</div>
+      </section>
+      <div class="upper-grid">
+        <section class="panel chart-panel" aria-labelledby="chart-title">
+          <div class="panel-heading"><div><span class="section-kicker">Market intelligence</span><h2 id="chart-title">Basket edge</h2></div>
+            <div class="segmented" aria-label="Chart metric"><button type="button" class="selected" id="chart-edge" aria-pressed="true">Edge</button><button type="button" id="chart-latency" aria-pressed="false">Latency</button></div>
+          </div>
+          <div class="chart-summary"><strong id="chart-value">—</strong><span id="chart-caption">Net edge per basket contract</span><span class="chart-window">Recent observations</span></div>
+          <div class="plot"><svg id="history-chart" viewBox="0 0 900 250" role="img" aria-label="Basket edge chart; no samples yet"></svg><div class="plot-empty" id="chart-empty"><span class="empty-mark">⌁</span><strong>A clear view starts here</strong><span>Recorded market observations appear while the engine runs.</span></div></div>
+          <div class="chart-footer"><span><i class="legend-dot"></i><span id="chart-legend">Best observed basket edge</span></span><span id="sample-count">0 samples</span></div>
+        </section>
+        <aside class="panel engine-panel" id="engine" aria-labelledby="engine-title"><div class="panel-heading"><h2 id="engine-title">Engine room</h2><span id="engine-badge" class="status-badge">Idle</span></div>
+          <div class="radar" aria-hidden="true"><span class="radar-ring"></span><span class="radar-ring inner"></span><span class="radar-cross"></span><span class="radar-center"></span><span class="radar-caption">PAS<span>CAL</span></span></div>
+          <dl class="engine-stats"><div><dt>Market data</dt><dd id="feed-mode">Standby</dd></div><div><dt>Events discovered</dt><dd id="events">0</dd></div><div><dt>Events on watch</dt><dd id="markets">0</dd></div><div><dt>Pricing latency p95</dt><dd id="latency-value">—</dd></div><div><dt>Practice bankroll</dt><dd id="bankroll">—</dd></div></dl>
+          <div class="engine-foot"><span class="connection-dot" id="connection-dot"></span><span id="engine-note">Waiting for Start</span></div>
+        </aside>
+      </div>
+      <section class="panel terrain-panel" aria-labelledby="terrain-title">
+        <div class="panel-heading"><div><span class="section-kicker">Market intelligence · 3D</span><h2 id="terrain-title">Edge terrain</h2></div><span class="terrain-hint">Drag or use arrow keys to rotate · double-click to reset</span></div>
+        <div class="terrain-body">
+          <canvas id="terrain" tabindex="0" role="img" aria-label="Edge terrain; no rounds recorded yet"></canvas>
+          <div class="terrain-readout"><strong id="terrain-value">—</strong><span id="terrain-caption">Best net edge per contract, latest round</span></div>
+          <div class="plot-empty" id="terrain-empty"><span class="empty-mark">◬</span><strong>The terrain builds as rounds arrive</strong><span>Each round adds a row of the ten closest baskets while the engine runs.</span></div>
+        </div>
+        <div class="chart-footer"><span><i class="legend-dot"></i>Columns: ten best baskets per round, net edge per contract after fees</span><span><i class="plane-dot"></i>Break-even plane · <i class="legend-dot"></i>tradable profit <i class="maker-dot"></i>maker, needs a fill <i class="below-dot"></i>loss <span id="terrain-count"></span></span></div>
+      </section>
+      <section class="panel workspace-panel" id="workspace" aria-labelledby="workspace-title">
+        <div class="workspace-heading"><h2 id="workspace-title" class="sr-only">Trading workspace</h2><div class="tabs" role="tablist" aria-label="Desk views"><button type="button" id="tab-opportunities" role="tab" aria-selected="true" aria-controls="desk-content" data-view="opportunities">Opportunities <span id="opportunity-badge">0</span></button><button type="button" id="tab-positions" role="tab" aria-selected="false" aria-controls="desk-content" data-view="positions" tabindex="-1">Positions <span id="position-badge">0</span></button><button type="button" id="tab-trades" role="tab" aria-selected="false" aria-controls="desk-content" data-view="trades" tabindex="-1">Trade history <span id="trade-badge">0</span></button></div><span id="table-context">Fee-adjusted baskets</span></div>
+        <div id="account-note" class="account-note" hidden>Account positions are not connected. Positions below are the market-making model's recorded inventory.</div>
+        <div id="desk-content" role="tabpanel" aria-labelledby="tab-opportunities" tabindex="0"><div id="desk-table" class="table-wrap"></div></div>
+      </section>
+      <section class="panel near-panel" aria-labelledby="near-title"><div class="panel-heading"><div><h2 id="near-title">On the radar</h2><p>Closest baskets to the required margin</p></div><span class="quiet-tag">Watch only</span></div><div id="near-table" class="table-wrap"></div></section>
+      <footer><span><span class="connection-dot"></span> Local workspace</span><span>Research &amp; simulation. Price checks are not executed trades.</span><span id="updated">No market scan started</span></footer>
+    </main>
+  </div>
+</body>
+</html>

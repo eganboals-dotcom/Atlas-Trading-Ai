@@ -1,0 +1,59 @@
+name: Kalshi scan
+
+# Manual archival scan only. Routine scanning starts from the local dashboard.
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: kalshi-scan
+  cancel-in-progress: false
+
+jobs:
+  scan:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - name: Test
+        run: node --test
+      - name: Restore uncommitted book snapshots
+        uses: actions/cache/restore@v4
+        with:
+          path: research/kalshi/books.jsonl
+          key: mm-books-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+          restore-keys: mm-books-${{ github.ref_name }}-
+      - name: Scan
+        run: node scripts/kalshi-scan.js
+      - name: Save book snapshots between scans
+        uses: actions/cache/save@v4
+        with:
+          path: research/kalshi/books.jsonl
+          key: mm-books-${{ github.ref_name }}-${{ github.run_id }}-${{ github.run_attempt }}
+      - name: Dry run
+        run: node scripts/kalshi-dryrun.js
+      - name: Results report
+        run: |
+          node scripts/kalshi-report.js
+          node scripts/kalshi-mm-sim.js
+      - name: Commit results
+        # Manual runs publish their reports.
+        run: |
+          git config user.name "Pascal Markets"
+          git config user.email "pascal-markets@example.com"
+          git add research/kalshi/state.json research/kalshi/latest.md
+          for file in log.jsonl dryrun.jsonl; do
+            if [ -f "research/kalshi/$file" ]; then git add "research/kalshi/$file"; fi
+          done
+          git add research/kalshi/books.jsonl research/kalshi/report.md research/kalshi/report.json research/kalshi/mm-sim.md research/kalshi/mm-sim.json
+          if git diff --cached --quiet; then echo "Nothing to commit"; exit 0; fi
+          node scripts/check-publish.js
+          git commit -m "chore: kalshi scan results"
+          git pull --rebase origin main
+          node scripts/check-publish.js
+          git push origin HEAD:main

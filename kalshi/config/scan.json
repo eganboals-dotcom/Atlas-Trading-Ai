@@ -1,0 +1,85 @@
+{
+  "minProfit": 1,
+  "maxContracts": 100,
+  "feeRate": 0.07,
+  "nearMisses": 10,
+  "dryRunDelayMs": 30000,
+  "gameday": { "fullMinutes": 5, "fastSeconds": 15, "watchSize": 20, "feedWatchSize": 300, "maxLatencyMs": 100 },
+  "minReturn": 0.03,
+  "slippageTicks": 1,
+  "verified": {
+    "minLegVolume24h": 500,
+    "minHoursToClose": 2,
+    "reviewedSeries": []
+  },
+  "makerFeeRate": 0.0175,
+  "maxDaysToClose": 60,
+  "longHold": {
+    "maxDays": 400,
+    "minProfitPerContract": 0.03,
+    "minAnnualized": 0.1
+  },
+  "focus": {
+    "seriesPrefixes": [
+      "KXNBA",
+      "KXNFL",
+      "KXMLB",
+      "KXNHL",
+      "KXEPL",
+      "KXMLS",
+      "KXLALIGA",
+      "KXLIGUE1",
+      "KXUCL",
+      "KXSERIEA",
+      "KXBUNDESLIGA",
+      "KXUFC",
+      "KXBOX"
+    ],
+    "sportTags": [
+      "Basketball",
+      "Football",
+      "Baseball",
+      "Hockey",
+      "Soccer",
+      "MMA",
+      "Boxing",
+      "Tennis",
+      "Golf"
+    ],
+    "categories": [
+      "Economics",
+      "World",
+      "Financials"
+    ]
+  },
+  "budget": {
+    "bankroll": 1000,
+    "maxPerEvent": 100,
+    "maxOpenEvents": 20
+  },
+  "makerMaxSpread": 0.04,
+  "mm": {
+    "maxMarkets": 1000,
+    "seriesPrefixes": ["KXNFL", "KXNBA", "KXWNBA", "KXNHL", "KXMLB", "KXEPL", "KXLALIGA", "KXSERIEA", "KXBUNDESLIGA", "KXLIGUE1", "KXUCL", "KXUEL", "KXUECL",
+      "KXEREDIVISIE", "KXLIGAPORTUGAL", "KXFACUP", "KXEFLCUP", "KXDFBPOKAL", "KXCOPADELREY", "KXCOPPAITALIA", "KXCOUPEDEFRANCE"],
+    "excludeSeriesPattern": "^KX(LALIGA|BUNDESLIGA|LIGAPORTUGAL)2(?!H)|^KXSERIEAW|^KX(HIGH|LOW|TEMP|NAMEDSTORM|RAIN|SNOW|HURRICANE|TORNADO)|^KXNFL(TD|FIRSTTD(?!TEAM)|REC|RSH|PASS)|^KXNFL[A-Z0-9]*PROT|^KXITF|^KXNCAAMB[A-Z0-9]*TOTAL",
+    "nearTermHours": 48,
+    "replayDays": 3,
+    "tradeSeconds": 60,
+    "maxInventory": 5,
+    "skewTicks": 1,
+    "pullMinutes": 60,
+    "pullBeforeExpiryMinutes": 240,
+    "jumpHalt": 0.03,
+    "minMid": 0.05,
+    "maxMid": 0.95,
+    "maxQuoteAgeMs": 90000, "maxMarkoutDelayMs": 90000,
+    "quoteSize": 5,
+    "seriesSizes": [{ "pattern": "^KX[A-Z0-9]*MENTION(?!DURATION)", "size": 25, "label": "mention markets" }],
+    "minQuoteEdge": 0.005
+  },
+  "trading": {
+    "enabled": false,
+    "venue": "demo"
+  }
+}

@@ -1,0 +1,64 @@
+{
+  "_note": "Each Kalshi series belongs to the first department whose pattern matches; unmatched series go to 'else'. Arbitrage owns no series: its results come from the cross-venue agent and read across every department. Patterns were drawn from the 60-day history's 2,971 series. Each department lists its agents from the catalog; built:false marks an agent the plan has not built yet.",
+  "agents": {
+    "engine": { "name": "Live scanner: No baskets and strike ladders", "role": "trading", "built": true },
+    "crossvenue": { "name": "Kalshi against Polymarket US (Agent F)", "role": "trading", "built": true },
+    "rules-check": { "name": "Rules check between venues", "role": "research", "built": false },
+    "poly-us-basket": { "name": "Baskets inside Polymarket US", "role": "trading", "built": false },
+    "maker": { "name": "Quoting engine, fixed rules (Agent G)", "role": "trading", "built": true },
+    "longshot": { "name": "Favorite-longshot fade (Agent C)", "role": "trading", "built": true },
+    "reward-maker": { "name": "Liquidity-reward maker, paper", "role": "trading", "built": true },
+    "weather": { "name": "Forecast taker (Agent D)", "role": "trading", "built": true },
+    "station-watch": { "name": "Station readings so far today, paper (decided ranges)", "role": "research", "built": true },
+    "weather-maker": { "name": "Bracket quoting around the Monte Carlo day model", "role": "trading", "built": true },
+    "spot-feed": { "name": "Live crypto, metal and oil prices", "role": "research", "built": false },
+    "vol-model": { "name": "Chance of finishing up, from volatility", "role": "research", "built": false },
+    "fair-econ": { "name": "Fed, CPI and jobs calibration (Agent E)", "role": "research", "built": false },
+    "updown-maker": { "name": "Up/Down quoting from the spot feed", "role": "trading", "built": false },
+    "poll-watch": { "name": "Polling averages", "role": "research", "built": false },
+    "news": { "name": "News and policy reader", "role": "research", "built": false },
+    "top-trader-watch": { "name": "Top public Polymarket wallets", "role": "research", "built": false },
+    "books-espn": { "name": "DraftKings lines from ESPN (A1)", "role": "research", "built": true },
+    "books-oddsapi": { "name": "Ten sportsbooks from The Odds API (A2)", "role": "research", "built": true },
+    "consensus": { "name": "Book consensus fair value (A3)", "role": "research", "built": false },
+    "line-move": { "name": "Closing-line prediction (Agent B)", "role": "research", "built": false },
+    "injuries": { "name": "Injuries and lineups", "role": "research", "built": false },
+    "sportsbook": { "name": "Sportsbook taker (Agent A)", "role": "trading", "built": true },
+    "gap-taker": { "name": "Live gap-taker, paper (Agent A live)", "role": "trading", "built": true },
+    "game-watch": { "name": "NBA, NFL, NHL and college winners, spreads, totals and props the score already decided", "role": "trading", "built": true },
+    "score-watch": { "name": "Tennis, soccer, esports and table tennis markets the live score already decided", "role": "trading", "built": true },
+    "poly-signal": { "name": "Kalshi winners priced off the same game on Polymarket US, paper (Kalshi orders only)", "role": "trading", "built": true },
+    "soccer-books": { "name": "Live three-way soccer fair value", "role": "research", "built": false },
+    "tennis-odds": { "name": "Tennis odds", "role": "research", "built": false }
+  },
+  "departments": [
+    { "id": "arbitrage", "name": "Arbitrage between markets", "patterns": [], "agents": ["engine", "crossvenue", "rules-check", "poly-us-basket"] },
+    { "id": "weather", "name": "Weather", "patterns": ["^KX(HIGH|LOW|TEMP|NAMEDSTORM|RAIN|SNOW|HURRICANE|TORNADO)"],
+      "agents": ["station-watch", "weather", "weather-maker", "maker", "longshot", "reward-maker"] },
+    { "id": "updown", "name": "Economics and Up/Down", "patterns": [
+      "15M$",
+      "^KX(BTC|ETH|SOL|XRP|DOGE|CRYPTO|BNB|SHIBA|HYPE|ZEC)",
+      "^KX(INX|NASDAQ|DJI|SPX|IBOV|GOLD|SILVER|WTI|BRENT|NATGAS|COPPER|PALLADIUM|PLATINUM)",
+      "^KX(EURUSD|USDJPY|GBPUSD|USDCAD|AUDUSD|USDCHF|EURJPY)",
+      "^KX(UST|TNOTE|SOFR|30YMORT|MORTGAGE|[0-9]+YRDIR|FED|CBDECISION)",
+      "^KX(PAYROLL|U3|JOBLESS|ADP|CPI|PCE|GDP|USISM|ISM|TSA|AAAGAS|DIESEL|EIA|KPOW|TXERCOT)",
+      "^KX(TSLA|RIVN|HOOD|RBLX|FSLR|VZ|BA|LUV|DPZ|UE)$"
+    ], "agents": ["spot-feed", "vol-model", "fair-econ", "updown-maker", "maker", "longshot", "reward-maker"] },
+    { "id": "politics", "name": "Politics", "patterns": [
+      "^(SENATE|GOVPARTY|CONTROL|HOUSE|GOV|PRES)",
+      "^KX(SENATE|GOV|HOUSE|CONGRESS|SPEAKER|PRES|APRPOTUS|TRUMP|CABINET|SCOTUS|SHUTDOWN|APPROVAL|POLL)",
+      "^KX(DEM|GOP|PARTY|ELECTION|MIDTERM|GENERALMOV|LAPRIMARY|FIVESTATESEN|FOURSTATESEN|STATELEG|STATEBALLOT|REDISTRICT|FUNDRAISING|ACTBLUE)",
+      "^KX(APCALL|ATTYGEN|SECSTATE|MAYOR|VOTE|PRIME|BRPRES|HOLBORNVOTE)"
+    ], "agents": ["poll-watch", "news", "top-trader-watch", "maker", "longshot", "reward-maker"] },
+    { "id": "sportsUS", "name": "Sports US", "patterns": ["^KX(NFL|NBA|MLB|NHL|MLS|WNBA|NCAA)"],
+      "agents": ["books-espn", "books-oddsapi", "consensus", "line-move", "injuries", "sportsbook", "game-watch", "poly-signal", "gap-taker", "maker", "longshot", "reward-maker"] },
+    { "id": "soccerIntl", "name": "Sports international (soccer)", "patterns": [
+      "^KX(EPL|EFL|ENGNL|LALIGA|COPADELREY|SERIE|BUNDESLIGA|DFBPOKAL|GER3L|LIGUE|FROPL|FRAPLW|EREDIVISIE|EERSTEDIV|TWEEDEDIV|KNVBCUP|LIGAPORTUGAL|TACAPORT)",
+      "^KX(UCL|UEL|UECL|UEFA|FIFA|INTLFRIENDLY|CLUBF|SCOTTISHPREM|SCOCUP|BELGIANPL|SWISSLEAGUE|AUTBUNDES|DENSUPERLIGA|ALLSVENSKAN|ETTAN|ELITESERIEN|FINYL)",
+      "^KX(EKSTRAKLASA|CZEFL|CZEFNL|SVK|SVNPL|HNL|HUNNB1|ROML1|BULFL|SRBSL|SLGREECE|GRECUP|SUPERLIG|TFF1LIG|ISRPL|ISRNL|LVAVIR)",
+      "^KX(BRASILEIRO|COPADOBRASIL|ARGPREMDIV|ARGNACB|CONMEBOL|DIMAYOR|CHLLDP|PERLIGA1|ECULP|URYPD|APFDDH|VENFUTVE|LIGAMX|LIGAEXP|LIGAF|CONCACAFNL|USL|NWSL|USOPENCUP|CANPL)",
+      "^KX(JLEAGUE|J2LEAGUE|KLEAGUE|K2LEAGUE|CHNSL|CHNL1|ALEAGUE|SAUDIPL|UAEPL|QSTARS|EGYPL|SAPSL|AFCCL|AFCON|SAFF|INDSL|IDNSL|MYSL|SGPPL|THAIL1|VLEAGUE1)"
+    ], "agents": ["books-espn", "books-oddsapi", "soccer-books", "sportsbook", "gap-taker", "score-watch", "maker", "longshot", "reward-maker"] },
+    { "id": "else", "name": "Everything else", "patterns": [], "agents": ["tennis-odds", "score-watch", "maker", "longshot", "reward-maker"] }
+  ]
+}
