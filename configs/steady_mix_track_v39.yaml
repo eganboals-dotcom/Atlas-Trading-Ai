@@ -1,0 +1,38 @@
+# v39: forward tracker for the Steady mix, a no-borrowing mix of four ETFs. Run by scripts/trackers/v39_steady_mix_track.py.
+#
+# FROZEN 2026-12-30, before any scored day. The first run records a fingerprint of everything under rule: and the code that scores it.
+# Later runs refuse to continue if any of it changes. Research only: nothing here places an order, and the holdings are not advice.
+#
+# Why: at the user's request, the trading rules of seven public bot projects and every bot of the user's own were tested on long real history
+# after costs. No rule from the seven projects beat simply holding the S&P 500 or Bitcoin. What held up, also on 108 futures markets it had never seen, was
+# the futures bot's risk parity rule: spread the risk equally, and step out of whatever is falling. It needs a futures account and borrowing,
+# so this is the same idea with four ETFs and no borrowing. It got one look, with its pass mark written down first, on futures prices as
+# stand-ins for the ETFs, 1984-2026, after costs and fund fees:
+#   Steady mix  +8.0% a year, Sharpe 0.73, worst fall 10.5%
+#   S&P 500    +11.0% a year, Sharpe 0.47, worst fall 58%
+# Since 2006: +5.8% a year against +9.8%. So the claim is a steadier ride than SPY, NOT more money than SPY.
+# It passed, but not by much lately: from April 2024 its Sharpe was 0.57 against 0.51, and at double costs it would have been just under.
+#
+# Rule: SPY, IEF, GLD and DBC each get a quarter of a 10% a year risk budget, so calm ones get more money. An ETF is held only while its trend
+# signal is at or above zero; otherwise its share waits in T-bills (BIL). The trend signal is the average of four moving-average crossovers
+# (8/32, 16/64, 32/128, 64/256 days) of the ETF's return above T-bills, divided by its volatility: the futures bot's signal, unchanged.
+# The mix is scaled to the 10% budget (1 to 6 times) with the ETFs' recent correlations, and never adds up to more than 100%.
+# Decided on the last close of each week and traded at the next session's close. Costs are 5 bps on what is traded.
+# It is entirely in T-bills whenever all four trends are down, and that is a real position, not a fault.
+#
+# THE VERDICT, written now, reached only once review_sessions sessions have been scored (about 5 years):
+#   pass: both of a higher Sharpe than SPY and a worst fall less than half of SPY's, over those sessions.
+#   fail: anything else. It is dropped, and the rule isn't changed or restarted.
+# A higher Sharpe over 5 years can still be luck, and about 40 rules were tried in the same study. Nothing before then is a verdict.
+rule:
+  etfs: [SPY, IEF, GLD, DBC]
+  cash_symbol: BIL
+  history_start: "2016-01-04"  # fixed, so the averages never shift between runs
+  first_day: "2027-01-04"
+  target_vol: 0.10
+  trend_speeds: {8: 5.3, 16: 3.75, 32: 2.65, 64: 1.87}  # days in the fast average (the slow one is 4 times as long): its scale
+  max_scale: 6.0
+  cost_bps: 5.0
+  review_sessions: 1260
+data_dir: data/processed/steady_mix  # these five ETFs' bars, refreshed here each night
+out_dir: artifacts/reports/steady_mix_track

@@ -324,7 +324,7 @@ function render(d) {
   const day = equity - start, tot = equity - incep;
   document.getElementById("eqLabel").textContent = fund ? "Fund equity" : "Combined equity";
   document.getElementById("equity").textContent = plainMoney(equity);
-  document.getElementById("equitySub").textContent = fund ? `${fund.bots} bots · ${plainMoney(fund.total_capital)} start · day ${fund.days_settled + (live.status === "running" ? 1 : 0)}` : `${bots.length} bots`;
+  document.getElementById("equitySub").textContent = fund ? `${fund.bots} bot${fund.bots === 1 ? "" : "s"}${fund.retired_bots ? ` + ${fund.retired_bots} retired (cash)` : ""} · ${plainMoney(fund.total_capital)} start · day ${fund.days_settled + (live.status === "running" ? 1 : 0)}` : `${bots.length} bots`;
   const dp = document.getElementById("dayPnl"); dp.textContent = money(day); dp.className = "value num " + cls(day);
   document.getElementById("dayPct").textContent = pct(day / start);
   const tp = document.getElementById("totPnl"); tp.textContent = money(tot); tp.className = "value num " + cls(tot);

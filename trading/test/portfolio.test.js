@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { BASE, SPLIT, budgetAt, quoteSizeAt, rebalance } from '../src/portfolio.js';
+import { BASE, RETIRED, SPLIT, budgetAt, quoteSizeAt, rebalance } from '../src/portfolio.js';
 import { budgetedFills } from '../src/mm.js';
 
 const DAY = 86400000, now = 10 * DAY;
@@ -29,6 +29,24 @@ test('cash an agent never came near goes to the agents that filled their budgets
   // An agent cut last night that fills its smaller budget gets its whole share back.
   const back = rebalance({ bankroll: 10000, previous: { ...SPLIT, 'station-watch': 62.5 }, samples: samples({ ...full, 'station-watch': 60 }), now });
   assert.equal(back.budgets['station-watch'], 100);
+});
+
+test('a retired agent gets nothing from that day on, its share waits in the reserve, and the days before are untouched', () => {
+  const later = RETIRED.quoting + DAY, S = SPLIT, rows = [{ time: 100, budgets: { quoting: 900 } }];
+  assert.equal(budgetAt(rows, 'quoting', RETIRED.quoting - 1), 900);
+  assert.equal(budgetAt(rows, 'quoting', RETIRED.quoting), 0);
+  assert.equal(budgetAt(rows, 'game-watch', later), S['game-watch']);
+  const shares = rebalance({ bankroll: 11000, now: later });
+  assert.equal(shares.budgets.quoting, 0);
+  assert.equal(shares.budgets.reserve, cents(1.1 * (S.reserve + S.quoting)));
+  assert.ok(Math.abs(sum(shares.budgets) - 11000) < 0.05);
+  // With cash samples it neither frees money nor is given any, even if it still holds open contracts.
+  const held = { 'game-watch': S['game-watch'], 'score-watch': 0, 'station-watch': 0, quoting: 2000 };
+  const r = rebalance({ bankroll: 10000, now: later, samples: [5, 4, 3, 2, 1].map(d => ({ time: later - d * DAY, held })) });
+  assert.equal(r.budgets.quoting, 0);
+  assert.equal(r.budgets.reserve, S.reserve + S.quoting);
+  assert.equal(r.budgets['game-watch'], cents(S['game-watch'] + 0.75 * (S['score-watch'] + S['station-watch'])));
+  assert.ok(Math.abs(sum(r.budgets) - 10000) < 0.05);
 });
 
 test('budgets and quote size in force at a moment come from the last rebalance before it, and quoting fills follow them', () => {

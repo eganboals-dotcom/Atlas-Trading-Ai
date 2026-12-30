@@ -10,12 +10,13 @@
 // most at prices under 90¢, while the market still priced the review. Soccer is traded only on goals already scored, never on a
 // whistle (soccerGoalDecision in src/agents/score-watch.js). A series and side with a loss in the last day is
 // paused, and gross losses reaching --daily-loss in a rolling day stop new trades for 24 hours (both off unless given). Each score change is logged
-// to data/scores/<day>.jsonl for a later history test. Trades go to data/paper/score-watch.jsonl and results to
+// to data/scores/<day>.jsonl for a later history test. --skip=soccer (or several sports, with commas) still logs a sport's scores and
+// settles its open trades, but buys nothing new in it. Trades go to data/paper/score-watch.jsonl and results to
 // score-settled.jsonl (src/paper.js). Department switches on the leaderboard apply. --once runs one pass. No orders.
 import { appendFileSync, mkdirSync } from 'node:fs';
 import { setTimeout as sleep } from 'node:timers/promises';
 import { fetchEvent, fetchMarkets, getJson } from '../src/kalshi.js';
-import { SPORTS, compactScore, held, seriesOf } from '../src/agents/score-watch.js';
+import { SPORTS, compactScore, held, seriesOf, skippedTypes } from '../src/agents/score-watch.js';
 import { take } from '../src/takers.js';
 import { departmentOf, loadDepartments, readSwitches } from '../src/departments.js';
 import { beat } from '../src/heartbeat.js';
@@ -39,7 +40,8 @@ const warn = fields => console.error(JSON.stringify({ time: new Date().toISOStri
 const checkIn = (state, detail, next = NEXT_MS) => { try { beat(AGENT, state, detail, { nextWithinMs: next }); } catch (error) { warn({ heartbeat: error.message }); } };
 const money = x => (x < 0 ? '−$' : '$') + Math.abs(x).toFixed(2);
 const ledger = openLedger(AGENT), taken = new Set(ledger.trades.map(t => t.ticker)), seen = new Map();
-const kindOf = (type, series) => SPORTS[type]?.kind(series) ?? null;
+const skipped = skippedTypes(option('skip', ''));
+const kindOf = (type, series) => skipped.has(type) ? null : SPORTS[type]?.kind(series) ?? null;
 
 // Milestones that started in the lookback window, listed again every LIST_MS.
 let milestones = new Map(), listedAt = 0;
@@ -114,7 +116,7 @@ async function trade(running, scores, departments, now) {
   if (stopped) return counts;
   for (const m of running) {
     const s = stateOf(m, scores.get(m.id)), sport = SPORTS[m.type];
-    if (!s) continue;
+    if (!s || skipped.has(m.type)) continue;
     for (const e of m.related_event_tickers ?? []) for (const market of events.get(e) ?? []) {
       const series = seriesOf(market.ticker);
       if (taken.has(market.ticker) || switches[departmentOf(series, departments)] === false) continue;
@@ -166,7 +168,7 @@ async function pass() {
   return everyMs;
 }
 
-say({ started: true, everySeconds: everyMs / 1000, margin, maxContracts, budget: budgetOption, holdSeconds: holdMs / 1000, soccerMinPrice });
+say({ started: true, everySeconds: everyMs / 1000, margin, maxContracts, budget: budgetOption, holdSeconds: holdMs / 1000, soccerMinPrice, skipped: [...skipped] });
 for (;;) {
   const started = Date.now();
   let wait = everyMs;

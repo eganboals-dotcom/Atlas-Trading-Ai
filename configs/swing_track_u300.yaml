@@ -49,3 +49,11 @@ rules:
     universe: u300
     family: rotation
     genome: {mode: 0.0, lookback: 231, skip: 21, top_k: 3, rebalance: 21, abs_filter: 1.0}
+
+# Retired on 2026-12-30: no longer scored. The rules above are untouched, so the record of the others carries on.
+# To bring one back, delete it here; the next run scores it from start_date as if it had never stopped.
+retired:
+  - name: "dual momentum top 3 (12-1 months)"
+    universe: u300
+    retired: 2026-12-30
+    reason: "-24.09% after 41 days (Hold -0.21%); its long test leaned on a few AI and EV winners in a list of survivors, with a 54% fall, and it failed on stocks30b"

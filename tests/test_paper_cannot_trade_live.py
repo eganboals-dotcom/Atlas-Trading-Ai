@@ -394,6 +394,6 @@ def test_every_bot_file_the_configs_use_is_committed() -> None:
     tracked = set(subprocess.run(["git", "ls-files"], cwd=REPO, capture_output=True, text=True).stdout.split())
     for cfg in ("configs/paper_live.yaml", "configs/paper.yaml"):
         raw = yaml.safe_load((REPO / cfg).read_text(encoding="utf-8"))
-        for src in [raw["candidate"], *raw.get("shadows", [])]:
+        for src in [raw["candidate"] or {}, *raw.get("shadows", [])]:  # candidate may be null (no champion)
             if src.get("path"):
                 assert src["path"] in tracked, f"{cfg} uses {src['path']}, which is not committed"

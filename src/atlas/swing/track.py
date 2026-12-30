@@ -18,6 +18,8 @@ from typing import Any
 
 import numpy as np
 
+from pydantic import model_validator
+
 from atlas.agents.genome import Genome
 from atlas.config import StrictModel
 from atlas.swing.backtest import simulate, summary
@@ -37,6 +39,15 @@ class TrackedRule(StrictModel):
     reader: str | None = None  # news desk reader whose briefing the rule trades (notes under notes_dir/<reader>)
 
 
+class RetiredRule(StrictModel):
+    """A tracked rule that has been dropped: no longer scored, but its last score stays in the report."""
+
+    name: str
+    universe: str
+    retired: date
+    reason: str
+
+
 class TrackConfig(StrictModel):
     start_date: date
     history_start: date
@@ -54,9 +65,22 @@ class TrackConfig(StrictModel):
     short_interest_path: Path | None = None  # FINRA short interest (refreshed by swing-track), for tilt rules
     news_dir: Path | None = None  # Alpaca headlines (refreshed by swing-track), for headline earnings surprises
     fetch_bars: bool = True  # False: another tracker downloads the same bars just before this one
+    retired: list[RetiredRule] = []  # rules to stop scoring; they stay under `rules`, so the freeze still holds
 
     def symbols(self) -> list[str]:
         return sorted({s for syms in self.universes.values() for s in syms} | {self.cash_symbol})
+
+    @model_validator(mode="after")
+    def _retired_rules_exist(self) -> TrackConfig:
+        known = {(r.universe, r.name) for r in self.rules}
+        for r in self.retired:
+            if (r.universe, r.name) not in known:
+                raise ValueError(f"retired rule {r.name!r} on {r.universe!r} is not one of the tracked rules")
+        return self
+
+    def active_rules(self) -> list[TrackedRule]:
+        gone = {(r.universe, r.name) for r in self.retired}
+        return [r for r in self.rules if (r.universe, r.name) not in gone]
 
     def stock_symbols(self) -> list[str]:
         return sorted({s for syms in self.universes.values() for s in syms})
@@ -64,12 +88,13 @@ class TrackConfig(StrictModel):
 
 DATA_DIRS = {"out_dir", "dataset_dir", "notes_dir", "fundamentals_dir", "raw_dataset_dir", "short_interest_path",
              "news_dir", "fetch_bars"}  # where data lives and how it is fetched: not part of the frozen rules
+NOT_FROZEN = DATA_DIRS | {"retired"}  # a rule can be dropped, never changed: the rest are scored exactly as before
 
 
 def fingerprint(cfg: TrackConfig) -> str:
     """Hash of everything that decides the results: start, history, costs, universes and rules. Unset
     optional fields are left out, so adding one never changes an existing tracker's fingerprint."""
-    frozen = cfg.model_dump(mode="json", exclude=DATA_DIRS, exclude_none=True)
+    frozen = cfg.model_dump(mode="json", exclude=NOT_FROZEN, exclude_none=True)
     return hashlib.sha256(json.dumps(frozen, sort_keys=True).encode()).hexdigest()
 
 
@@ -136,7 +161,7 @@ def score(cfg: TrackConfig, panels: dict[str, Panel], raw: dict[str, Panel] | No
         cash = _cash_returns(panels[uni], cfg.cash_symbol)
         s = next((i for i, d in enumerate(p.dates) if d >= cfg.start_date), len(p.dates))
         rows: dict[str, Any] = {}
-        entries = [("Hold", *HOLD, None)] + [(r.name, r.family, r.genome, r.reader) for r in cfg.rules
+        entries = [("Hold", *HOLD, None)] + [(r.name, r.family, r.genome, r.reader) for r in cfg.active_rules()
                                              if r.universe == uni]
         for name, fam, g, reader in entries:
             q = p
@@ -186,6 +211,8 @@ def render(cfg: TrackConfig, res: dict[str, Any], frozen: dict[str, Any]) -> str
                      f"{f'{r['ann_return']:+.1%}' if long else '-'} | {f'{r['sharpe']:.2f}' if long else '-'} | "
                      f"{r['max_drawdown']:.1%} | {held} |")
         L.append("")
+    if cfg.retired:
+        L += ["## Retired", "", *[f"* {r.name} ({r.universe}), {r.retired}: {r.reason}" for r in cfg.retired], ""]
     L += ["Research only: no order is placed anywhere. Holdings are what each rule would hold; they are not advice."]
     return "\n".join(L) + "\n"
 

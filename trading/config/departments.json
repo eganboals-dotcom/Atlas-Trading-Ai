@@ -27,7 +27,7 @@
     "sportsbook": { "name": "Sportsbook taker (Agent A)", "role": "trading", "built": true },
     "gap-taker": { "name": "Live gap-taker, paper (Agent A live)", "role": "trading", "built": true },
     "game-watch": { "name": "NBA, NFL, NHL and college winners, spreads, totals and props the score already decided", "role": "trading", "built": true },
-    "score-watch": { "name": "Tennis, soccer, esports and table tennis markets the live score already decided", "role": "trading", "built": true },
+    "score-watch": { "name": "Tennis, esports and table tennis markets the live score already decided (soccer retired)", "role": "trading", "built": true },
     "poly-signal": { "name": "Kalshi winners priced off the same game on Polymarket US, paper (Kalshi orders only)", "role": "trading", "built": true },
     "soccer-books": { "name": "Live three-way soccer fair value", "role": "research", "built": false },
     "tennis-odds": { "name": "Tennis odds", "role": "research", "built": false }

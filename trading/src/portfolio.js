@@ -18,6 +18,12 @@ export const START = Date.parse('2026-11-15T16:19:32Z'), SWITCH = START;
 // and score-watch ran into their budgets, so quoting drops to 5 contracts a quote and $1,300 and the rest goes to those two (README).
 // The reserve's $750 went to them too; it stays at $0 and only holds cash a rebalance frees when no agent filled its budget.
 export const BASE = 10000, SPLIT = { 'game-watch': 7550, quoting: 1300, 'score-watch': 1050, 'station-watch': 100, reserve: 0 };
+// Agents taken out of the split, and when. From then on they get no money, and their share waits in the reserve. SPLIT keeps the share
+// they had, so every day before is still counted as it ran. Delete a line to bring one back. Quoting left on Dec 30: −$187 on 3,067 fills
+// since the reset, on a tally that already assumes it is first in line for every fill. That is a call on its live record alone, since its
+// history test still shows a profit (README, "Retired on Dec 30").
+export const RETIRED = { quoting: Date.parse('2026-12-30T00:00:00Z') };
+const retired = (agent, t) => t >= (RETIRED[agent] ?? Infinity);
 // An agent that joins after START counts its P&L and cash from then (score-watch joined on Nov 14, before the reset).
 export const JOINED = {};
 // Quoting's contracts a quote at time t (for a ticker, when given): each budgets row records mm.quoteSize and mm.seriesSizes; 5
@@ -33,8 +39,8 @@ export const BUDGETS = `${PAPER_DIR}/budgets.jsonl`, HELD = `${PAPER_DIR}/held.j
 
 const readRows = path => existsSync(projectPath(path)) ? readFileSync(projectPath(path), 'utf8').split('\n').filter(Boolean).map(l => JSON.parse(l)) : [];
 export const budgetRows = () => readRows(BUDGETS), heldRows = () => readRows(HELD);
-// An agent's budget at time t: the last rebalance at or before t, or its SPLIT share before the first.
-export const budgetAt = (rows, agent, t = Date.now()) => rows.filter(r => r.time <= t).at(-1)?.budgets?.[agent] ?? SPLIT[agent];
+// An agent's budget at time t: the last rebalance at or before t, or its SPLIT share before the first. Nothing once it is retired.
+export const budgetAt = (rows, agent, t = Date.now()) => retired(agent, t) ? 0 : rows.filter(r => r.time <= t).at(-1)?.budgets?.[agent] ?? SPLIT[agent];
 export const budgetOf = agent => budgetAt(budgetRows(), agent);
 
 // The nightly rebalance. The bankroll (BASE plus every agent's P&L since START) is split by SPLIT's shares. With at least minDays
@@ -43,12 +49,14 @@ export const budgetOf = agent => budgetAt(budgetRows(), agent);
 // shares; with none, it stays in the reserve. An agent cut one night gets its full share back once it fills the smaller budget.
 export function rebalance({ bankroll, previous = SPLIT, samples = [], now = Date.now(), minDays = 3, lookbackDays = 7 }) {
   const scale = bankroll / BASE, target = Object.fromEntries(Object.entries(SPLIT).map(([a, s]) => [a, s * scale]));
+  for (const a of MOVABLE) if (retired(a, now)) { target.reserve += target[a]; target[a] = 0; }
   const recent = samples.filter(s => s.time > now - lookbackDays * DAY_MS), span = recent.length ? (now - recent[0].time) / DAY_MS : 0;
   const budgets = { ...target }, round = () => Object.fromEntries(Object.entries(budgets).map(([a, b]) => [a, Math.round(b * 100) / 100]));
   if (span < minDays) return { budgets: round(), notes: [`${span.toFixed(1)} days of cash samples, ${minDays} needed: shares only`] };
   const starved = [], notes = [];
   let freed = 0;
   for (const a of MOVABLE) {
+    if (retired(a, now)) continue;
     const peak = recent.reduce((m, s) => Math.max(m, s.held?.[a] ?? 0), 0), cap = previous[a] ?? target[a];
     if (peak >= 0.9 * cap) { starved.push(a); continue; }
     budgets[a] = Math.min(target[a], Math.max(1.25 * peak, 0.25 * target[a]));
@@ -86,7 +94,7 @@ export function tally(now = Date.now()) {
   const fills = readRows('data/maker/quoting-fills.jsonl').filter(f => f.time >= SWITCH), size = quoteSizeAt(rows, now);
   const q = budgetedFills(fills, (t, ticker) => quoteSizeAt(rows, t, ticker), t => budgetAt(rows, 'quoting', t), readResearch('data/maker/settlements.json', {}), { now });
   const larger = (seriesSizesAt(rows, now) ?? []).map(s => ` (${s.size} on ${s.label ?? s.pattern})`).join('');
-  out.push({ agent: 'quoting', budget: current('quoting'), trades: q.taken, contracts: q.contracts, settled: q.settledFills, pnl: q.settledPnl, open: q.held,
+  out.push({ agent: 'quoting', retired: retired('quoting', now), budget: current('quoting'), trades: q.taken, contracts: q.contracts, settled: q.settledFills, pnl: q.settledPnl, open: q.held,
     note: `learned policy at ${size} a quote${larger}, since ${new Date(SWITCH).toISOString().slice(0, 16)}; ${q.skipped} fills skipped for cash; first in line (an upper bound)` });
   const splitTotal = out.reduce((a, r) => a + r.pnl, 0);
   out.push({ ...ledgerRow('poly-signal', POLY_BUDGET), outside: true, note: 'outside the split, with its own paper budget' }, rewardRow(now));

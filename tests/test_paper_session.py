@@ -200,6 +200,10 @@ def test_buy_and_hold_and_coin_flip_are_permanent(tmp_path: Path) -> None:
     assert {a.account_id: a.model["family"] for a in no_shadows.accounts} == {
         "champion": "baseline_momentum", "Flip": "baseline_coin_flip", "Hold": "baseline_buy_hold"}
 
+    alone = session(tmp_path / "c", candidate=None, shadows=[])  # every strategy retired: they still run
+    alone.health_checks()
+    assert [(a.account_id, a.role) for a in alone.accounts] == [("Flip", "control"), ("Hold", "benchmark")]
+
     duplicates = session(tmp_path / "b", shadows=[{"source": "baseline", "baseline": "baseline_coin_flip"},
                                                   {"source": "baseline", "baseline": "baseline_buy_hold"},
                                                   {"source": "baseline", "baseline": "baseline_random"}])

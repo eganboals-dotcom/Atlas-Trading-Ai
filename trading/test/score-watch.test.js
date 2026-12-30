@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { compactScore, esportsDecision, esportsKind, esportsState, held, soccerDecision, soccerGoalDecision, soccerKind, soccerState, SPORTS, tableTennisDecision, tableTennisState,
+import { compactScore, esportsDecision, esportsKind, esportsState, held, soccerDecision, soccerGoalDecision, soccerKind, soccerState, SPORTS, skippedTypes, tableTennisDecision, tableTennisState,
   tennisDecision, tennisKind, tennisState, ESPORTS_TYPE, SOCCER_TYPE, TABLE_TENNIS_TYPE, TENNIS_TYPE } from '../src/agents/score-watch.js';
 
 const A = 'a-id', B = 'b-id';
@@ -171,4 +171,11 @@ test('table tennis is decided at a normal finish that names the same winner', ()
   assert.equal(d(P, tableTennisState(tt({ winner_competitor_id: Q }))), null);
   assert.equal(SPORTS[TABLE_TENNIS_TYPE].kind('KXLIGAPROMATCH'), 'MATCH');
   assert.deepEqual(compactScore(ESPORTS_TYPE, cs2([1])), { status: 'live', home: 1, away: 0, maps: [[1, 0, 0]] });
+});
+
+test('--skip names the sports that are watched but not traded, and an unknown name is an error', () => {
+  assert.deepEqual([...skippedTypes('')], []);
+  assert.deepEqual([...skippedTypes('soccer')], [SOCCER_TYPE]);
+  assert.deepEqual([...skippedTypes('table,tennis')], [TENNIS_TYPE, TABLE_TENNIS_TYPE]);
+  assert.throws(() => skippedTypes('football'), /Unknown sport/);
 });

@@ -14,10 +14,12 @@ import { PROJECT_ROOT, projectPath } from './files.js';
 // outside the split on its own $500 until its live results and offered sizes say how much it can carry. Longshot-watch is off: the favorite-longshot fade fails on four years of data and lost live.
 // Score-watch's cap went from 50 to 100 on 2026-12-07: 52 of 216 buys hit 50 with more offered (median 200), and the capped
 // buys settled +$72 on 45. The split budget still bounds what it holds.
+// Score-watch stopped buying soccer on 2026-12-30: goals taken back by a review cost it $142 since Nov 15 and $213 before, while its
+// tennis and table tennis buys hadn't lost once. It still logs soccer scores, so a better rule can be tested later.
 // Favorites-watch (80-99c politics-econ favorites, the one cell family the fixed edge test kept) runs outside the split, one contract a market.
 const NO_PAUSE = ['--daily-loss=off', '--loss-pause=off'];
 export const PAPER_AGENTS = [['game-watch', ['--budget=split', '--contracts=400', '--player-contracts=50', '--player-min-price=0.98', ...NO_PAUSE]], ['station-watch', ['--budget=split', '--contracts=10', ...NO_PAUSE]],
-  ['reward-maker', ['--size=25', '--markets=12']], ['score-watch', ['--budget=split', '--contracts=100', ...NO_PAUSE]],
+  ['reward-maker', ['--size=25', '--markets=12']], ['score-watch', ['--budget=split', '--contracts=100', '--skip=soccer', ...NO_PAUSE]],
   ['poly-signal', ['--budget=500', '--contracts=25', ...NO_PAUSE]], ['favorites-watch', []], ['rebalance', []]];
 function spawnAgent(name, args) {
   mkdirSync(projectPath('data/paper'), { recursive: true });

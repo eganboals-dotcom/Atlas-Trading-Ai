@@ -25,6 +25,7 @@ Frozen rules, run every night. Their rules never change. Each one refuses to run
 | `v30_rotation_track.py` | The stock and ETF rotation |
 | `v32_etf_rotation_track.py` | The ETF-only rotation |
 | `v36_etf_equal_track.py` | The ETF rotation's 13 ETFs held equally |
+| `v39_steady_mix_track.py` | The Steady mix: stocks, Treasuries, gold and commodities at equal risk, each in T-bills while it trends down. It downloads its own five ETFs; `--history <date>` shows the rule on past days |
 | `tracker_summary.py` | One page across all of them, with the investing bots; also writes `bots.json` for the leaderboard's Investing bots tab |
 
 ## research/trading/

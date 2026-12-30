@@ -265,6 +265,32 @@ def test_fund_refuses_a_changed_lineup_until_reset(tmp_path: Path) -> None:
     assert len(archived) == 1
 
 
+def test_retired_bots_leave_their_cash_in_the_fund_and_can_come_back(tmp_path: Path) -> None:
+    path = tmp_path / "paper" / "fund_ledger.json"
+    fund_session(tmp_path, DAY, minutes=2).run()
+    ends = {b: v["end"] for b, v in json.loads(path.read_text(encoding="utf-8"))["days"][0]["bots"].items()}
+
+    only_flip = fund_session(tmp_path, date(2026, 6, 2), minutes=2, candidate=None, shadows=[])
+    only_flip.run()
+    assert [a.account_id for a in only_flip.accounts] == ["Flip", "Hold"]
+    capital = {a.account_id: a.broker.portfolio.initial_cash for a in only_flip.accounts}
+    assert capital == pytest.approx({"Flip": ends["Flip"], "Hold": 22_500})  # still a quarter of the fund each
+    gone = {b: e for b, e in ends.items() if b != "Flip"}
+    day2 = json.loads(path.read_text(encoding="utf-8"))["days"][1]
+    assert set(day2["bots"]) == {"Flip"} and day2["retired"] == pytest.approx(gone)
+    assert day2["fund_end"] == pytest.approx(day2["bots"]["Flip"]["end"] + sum(gone.values()))
+    fund = data.load_live(only_flip.dir)["fund"]
+    assert (fund["bots"], fund["retired_bots"]) == (1, 3)
+    assert fund["equity"] == pytest.approx(day2["fund_end"])
+    assert fund["total_pnl"] == pytest.approx(day2["fund_end"] - 90_000)  # retiring a loser never hides its loss
+
+    back = fund_session(tmp_path, date(2026, 6, 3), minutes=2)
+    back.run()
+    starts = {a.account_id: a.broker.portfolio.initial_cash for a in back.accounts if a.role != "benchmark"}
+    assert starts == pytest.approx({**gone, "Flip": day2["bots"]["Flip"]["end"]})
+    assert "retired" not in json.loads(path.read_text(encoding="utf-8"))["days"][2]
+
+
 def test_leaderboard_window_api_is_read_only_and_page_is_offline(tmp_path: Path) -> None:
     import inspect
     import re

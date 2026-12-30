@@ -413,7 +413,7 @@ async function loadPortfolio() {
       + (p.rebalance ? ` · last rebalance ${p.rebalance.day}` : '');
     const runs = r => r.agent === 'quoting' ? p.engine : p.running.includes(r.agent);
     table('paper-table', ['Agent', 'Status', 'Budget', 'Held now', 'Trades', 'Settled', 'P&L', 'Note'], p.rows.map(r => [
-      r.agent, tag(runs(r) ? 'Running' : 'Stopped', runs(r) ? 'good' : 'bad'), money(r.budget), money(r.open), number(r.trades), r.settled ?? '—', signed(r.pnl), r.note ?? '']));
+      r.agent, r.retired ? tag('Retired') : tag(runs(r) ? 'Running' : 'Stopped', runs(r) ? 'good' : 'bad'), money(r.budget), money(r.open), number(r.trades), r.settled ?? '—', signed(r.pnl), r.note ?? '']));
     renderSplitPnl();
   } catch (error) { empty('paper-table', 'Paper test unavailable', error.message, '▦'); }
 }

@@ -13,7 +13,8 @@ REM Last, the pre-FOMC drift tracker (configs\fomc_track_v21.yaml; SPY minute ba
 REM earnings-quality tracker (configs\quality_track_v24.yaml; the 300-company bars above, and SEC filings each quarter) and the
 REM rotation tracker (configs\rotation_track_v30.yaml; the 300-company bars above, and its ETFs, under a minute) and the
 REM ETF-only rotation (configs\etf_rotation_track_v32.yaml; the same ETFs) and its ETFs held equally
-REM (configs\etf_equal_track_v36.yaml; the same ETFs). Then one page across all of them.
+REM (configs\etf_equal_track_v36.yaml; the same ETFs), and the Steady mix
+REM (configs\steady_mix_track_v39.yaml; its own five ETFs, a few seconds). Then one page across all of them.
 REM "swing_track.cmd auto" is the unattended form (for a scheduled task): no pause, output appended to
 REM artifacts\reports\swing_track\runs.log.
 setlocal
@@ -40,6 +41,7 @@ if /i "%~1"=="auto" (
   "%PY%" scripts\trackers\v30_rotation_track.py >> artifacts\reports\swing_track\runs.log 2>&1
   "%PY%" scripts\trackers\v32_etf_rotation_track.py >> artifacts\reports\swing_track\runs.log 2>&1
   "%PY%" scripts\trackers\v36_etf_equal_track.py >> artifacts\reports\swing_track\runs.log 2>&1
+  "%PY%" scripts\trackers\v39_steady_mix_track.py >> artifacts\reports\swing_track\runs.log 2>&1
   "%PY%" scripts\trackers\tracker_summary.py >> artifacts\reports\swing_track\runs.log 2>&1
   exit /b %ERRORLEVEL%
 )
@@ -55,6 +57,7 @@ if /i "%~1"=="auto" (
 "%PY%" scripts\trackers\v30_rotation_track.py
 "%PY%" scripts\trackers\v32_etf_rotation_track.py
 "%PY%" scripts\trackers\v36_etf_equal_track.py
+"%PY%" scripts\trackers\v39_steady_mix_track.py
 "%PY%" scripts\trackers\tracker_summary.py
 echo.
 echo Reports: artifacts\reports\swing_track\tracker.md, artifacts\reports\swing_track_news\tracker.md
@@ -62,6 +65,7 @@ echo          artifacts\reports\swing_track_fund\tracker.md, artifacts\reports\s
 echo          artifacts\reports\swing_track_signals\tracker.md, artifacts\reports\swing_track_v12\tracker.md
 echo          artifacts\reports\fomc_track\tracker.md, artifacts\reports\quality_track\tracker.md
 echo          artifacts\reports\rotation_track\tracker.md, artifacts\reports\etf_rotation_track\tracker.md
+echo          artifacts\reports\etf_equal_track\tracker.md, artifacts\reports\steady_mix_track\tracker.md
 echo          artifacts\reports\summary\latest.md (all of them on one page)
 echo          and the next briefing in artifacts\reports\news_desk\latest.md
 pause

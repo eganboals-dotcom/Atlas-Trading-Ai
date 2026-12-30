@@ -473,13 +473,16 @@ def _cmd_paper_check(args: argparse.Namespace) -> int:
         listed = [s for s in cfg.shadows if not (s.source == "baseline" and s.baseline in permanent)]
         from atlas.paper.session import ROLES
 
-        bots = 1 + len(listed) + sum(ROLES[acct] != "benchmark" for acct in PERMANENT_BASELINES)  # + Flip
+        bots = (cfg.candidate is not None) + len(listed) + sum(ROLES[acct] != "benchmark" for acct in PERMANENT_BASELINES)  # + Flip
         ledger = cfg.fund.ledger or cfg.output_dir / "fund_ledger.json"
         if ledger.is_file():
-            days = _json.loads(ledger.read_text(encoding="utf-8")).get("days", [])
+            book = _json.loads(ledger.read_text(encoding="utf-8"))
+            days = book.get("days", [])
             last = days[-1] if days else None
             detail = (f"ledger has {len(days)} day(s); fund at ${last['fund_end']:,.2f} after {last['date']}"
                       if last else "ledger exists, no days settled yet")
+            if (idle := len(book.get("bots", {})) - bots) > 0:
+                detail += f"; {idle} retired bot(s) kept as cash"
         else:
             detail = (f"new fund: ${cfg.fund.total_capital:,.2f} across {bots} bots "
                       f"(${cfg.fund.total_capital / bots:,.2f} each), compounding daily")
