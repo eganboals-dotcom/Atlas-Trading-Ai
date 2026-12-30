@@ -11,7 +11,12 @@
 #   Steady mix  +8.0% a year, Sharpe 0.73, worst fall 10.5%
 #   S&P 500    +11.0% a year, Sharpe 0.47, worst fall 58%
 # Since 2006: +5.8% a year against +9.8%. So the claim is a steadier ride than SPY, NOT more money than SPY.
-# It passed, but not by much lately: from April 2024 its Sharpe was 0.57 against 0.51, and at double costs it would have been just under.
+# It passed there, with a thin lead lately: from April 2024 its Sharpe was 0.57 against 0.51, and just under the market at double costs.
+#
+# Then, after the rule was fixed, the same code ran on the real ETFs' prices (--history), and it was weaker:
+#   from 2017-07-03   Steady mix +7.6% a year, Sharpe 0.74, worst fall  8.7%    SPY +14.2%, 0.68, 33.8%
+#   from 2024-04-01   Steady mix +7.2% a year, Sharpe 0.41, worst fall  7.2%    SPY +14.6%, 0.65, 18.8%
+# On those prices it would have missed the pass mark for the newest stretch. The rule was not changed for it. Only the days ahead can settle it.
 #
 # Rule: SPY, IEF, GLD and DBC each get a quarter of a 10% a year risk budget, so calm ones get more money. An ETF is held only while its trend
 # signal is at or above zero; otherwise its share waits in T-bills (BIL). The trend signal is the average of four moving-average crossovers

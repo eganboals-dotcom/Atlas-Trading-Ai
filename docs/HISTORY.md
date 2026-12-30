@@ -1348,8 +1348,21 @@ trend is down, decided weekly.
 | the same at double costs | +7.6% | 0.66 | -10.5% |
 | S&P 500 | +11.0% | 0.47 | -58% |
 
-It passed, but it is a steadier ride and not more money: since 2006 it made +5.8% a year to the market's +9.8%. Its lead has been thin lately
-(Sharpe 0.57 to 0.51 from April 2024, and just under the market at double costs), and roughly 40 rules were tried in this study. It is
+It passed, but it is a steadier ride and not more money: since 2006 it made +5.8% a year to the market's +9.8%. Its lead was thin lately
+(Sharpe 0.57 to 0.51 from April 2024, and just under the market at double costs), and roughly 40 rules were tried in this study.
+
+**On the real ETFs it was weaker.** Once the rule was fixed, the same code ran on the ETFs' own prices:
+
+| Real ETF prices, after costs, to 2026-12-29 | Return/yr | Sharpe | Worst fall |
+|---|---|---|---|
+| Steady mix from 2017-07-03 | +7.6% | 0.74 | -8.7% |
+| SPY | +14.2% | 0.68 | -33.8% |
+| Steady mix from 2024-04-01 | +7.2% | 0.41 | -7.2% |
+| SPY | +14.6% | 0.65 | -18.8% |
+
+So on real ETF prices it would have missed the pass mark for the newest stretch, which it met on futures prices. The likely reason is the commodity
+part, since DBC holds mostly energy and the test used an equal-risk basket; that wasn't checked. The rule was left as it was, because changing it
+now would be fitting it to the days it failed. It is tracked to find out, not because it is proven. It is
 frozen as [configs/steady_mix_track_v39.yaml](../configs/steady_mix_track_v39.yaml) (`python scripts/trackers/v39_steady_mix_track.py`),
 scored from 2027-01-04, with its verdict after 1,260 sessions.
 

@@ -43,7 +43,8 @@ BACKTEST = {
     "ETFs held equally": dict(per_year=0.159, note="v34's side result, seen before v36 was frozen, so an estimate and not a test: a Sharpe of 1.12 "
                                                    "and a worst fall of 19.5%, against SPY's 0.75 and 33.8%, with gold's 2025 rally in it"),
     "Steady mix": dict(per_year=0.101, note="v39, on futures prices standing in for its four ETFs: a Sharpe of 1.14 and a worst fall of 7.0%, against SPY's "
-                                            "0.75 and 33.8%. Over 1984-2026 it made +8.0% a year to the S&P 500's +11.0%, with a worst fall of 10.5% to 58%"),
+                                            "0.75 and 33.8%. On the ETFs' own prices it was weaker: +7.6% a year from July 2017 "
+                                            "to SPY's +14.2%, and since April 2024 a Sharpe of 0.41 to 0.65"),
 }
 
 

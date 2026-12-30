@@ -20,7 +20,8 @@ sessions; a coin flip and buy-and-hold still trade on paper each weekday, as the
 - **Six rules are frozen and tracked forward.** Their verdicts come after about five years of new days, around 2031.
   Until then their numbers say almost nothing.
 - **The newest, the Steady mix (v39), aims for a calmer ride, not more money.** In a test on 1984 to 2026 prices it made
-  +8.0% a year to the S&P 500's +11.0%, and its worst fall was 10.5% to the market's 58%.
+  +8.0% a year to the S&P 500's +11.0%, and its worst fall was 10.5% to the market's 58%. On real ETF prices since April
+  2024 it trailed SPY even after allowing for risk (Sharpe 0.41 to 0.65), so it is on trial, not proven.
 - **The investing bots** show each frozen rule as an account of $100,000 of pretend money next to the same money in SPY.
 - **The losing bots are gone.** All nine day-trading strategies, six swing rules, and two parts of the Kalshi desk stopped
   trading on 2026-12-30 ([docs/HISTORY.md](docs/HISTORY.md), "v39"). Each can be brought back by undoing one line.
