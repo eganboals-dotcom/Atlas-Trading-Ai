@@ -1320,7 +1320,8 @@ ai_quant_trade, PowerTrader_AI and Harvard-Algorithmic-Trading-with-AI) to be us
 go. The tests, pass marks and removal rules were written down before any result. Everything is after costs. The futures data, the crypto
 data and the test scripts live outside this repo, with the project's shared files (`seven-repo-study`).
 
-**The seven projects' rules.** On the S&P 500, Bitcoin and Ether, none beat simply holding. Spread over 34 futures markets, three trend rules did.
+**The seven projects' rules.** On the S&P 500 none beat simply holding. On Bitcoin and Ether several trend
+rules did better than holding, but not by enough to rule out luck. Spread over 34 futures markets, three trend rules passed.
 
 | Where | Best result | Holding |
 |---|---|---|

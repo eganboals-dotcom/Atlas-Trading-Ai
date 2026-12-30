@@ -41,7 +41,7 @@ sessions; a coin flip and buy-and-hold still trade on paper each weekday, as the
 - **The one new pattern was risk, not edge.** Last week's losers beat last week's winners by 16 points a year (v38),
   but swung half again as much as holding, lost to SPY, and fell below holding at 10 bps a trade.
 - **Popular bot projects don't have it either.** The trading rules in seven public GitHub projects were tested on real
-  history after costs (v39). None beat simply holding the S&P 500 or Bitcoin.
+  history after costs (v39). None beat holding the S&P 500, and none clearly beat holding Bitcoin.
 
 [![Training scores vs unseen days](docs/report/figures/1_backtest_vs_unseen.png)](docs/report/README.md)
 
@@ -126,7 +126,7 @@ measure something rather than pass or fail a rule. A failed test stays failed. T
 | v35 | Annual reports that barely changed ("Lazy Prices") | Failed 3 of 6 |
 | v37 | Eight price forecasters, naive to foundation models | All failed; none beat SPY |
 | v38 | Last week's losers, with the failed companies in | Failed 4 of 7 |
-| v39 | The rules in seven public bot projects, then our own bots on markets they never saw | None of the seven beat holding the S&P 500 or Bitcoin; equal risk with a trend rule held up, frozen as the Steady mix |
+| v39 | The rules in seven public bot projects, then our own bots on markets they never saw | None clearly beat holding the S&P 500 or Bitcoin; equal risk with a trend rule held up, frozen as the Steady mix |
 
 v26 counted 25 rules tried; with at least 14 more since, the bar for telling a result from luck is a little higher than
 it shows.

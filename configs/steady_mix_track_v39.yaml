@@ -4,7 +4,7 @@
 # Later runs refuse to continue if any of it changes. Research only: nothing here places an order, and the holdings are not advice.
 #
 # Why: at the user's request, the trading rules of seven public bot projects and every bot of the user's own were tested on long real history
-# after costs. No rule from the seven projects beat simply holding the S&P 500 or Bitcoin. What held up, also on 108 futures markets it had never seen, was
+# after costs. No rule from the seven projects clearly beat holding the S&P 500 or Bitcoin. What held up, also on 108 futures markets it had never seen, was
 # the futures bot's risk parity rule: spread the risk equally, and step out of whatever is falling. It needs a futures account and borrowing,
 # so this is the same idea with four ETFs and no borrowing. It got one look, with its pass mark written down first, on futures prices as
 # stand-ins for the ETFs, 1984-2026, after costs and fund fees:
