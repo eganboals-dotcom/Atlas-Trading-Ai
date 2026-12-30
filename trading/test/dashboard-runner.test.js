@@ -77,6 +77,7 @@ test('Start engine also starts every paper agent once, Stop stops them, and an a
   assert.ok(PAPER_AGENTS.find(([name]) => name === 'game-watch')[1].includes('--contracts=400'));
   for (const name of ['game-watch', 'station-watch', 'score-watch', 'poly-signal']) for (const arg of ['--daily-loss=off', '--loss-pause=off'])
     assert.ok(PAPER_AGENTS.find(([n]) => n === name)[1].includes(arg), `${name} ${arg}`); // paper runs never pause for a day
+  assert.ok(PAPER_AGENTS.find(([name]) => name === 'score-watch')[1].includes('--skip=soccer'));
   assert.ok(PAPER_AGENTS.some(([name]) => name === 'rebalance'));
   assert.equal(runner.snapshot().agents.length, PAPER_AGENTS.length);
   assert.ok(!PAPER_AGENTS.some(([name]) => name === 'longshot-watch')); // off: it fails its history test

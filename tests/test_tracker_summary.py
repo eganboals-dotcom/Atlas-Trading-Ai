@@ -130,3 +130,12 @@ def test_a_rule_can_beat_hold_and_lose_to_spy() -> None:
     assert "| x | r | +5.00% | +4.00% | -5.00% | 2026-11-03 |" in text
     assert "Nothing." not in s.build(rows, SPY, ["Last run: Traceback"], [], [], date(2026, 11, 5))
     assert "Only 2 days so far" in text
+
+
+def test_t_bills_are_a_holding_but_not_money_invested() -> None:
+    spy = pl.DataFrame({"date": [date(2027, 1, 4), date(2027, 1, 5)], "close": [100.0, 101.0]})
+    text = "Days 2027-01-05 to 2027-01-05.\n\n| Steady mix | +0.10% | -0.90% |\n\nCombined weights: BIL {}\n"
+    resting = s.bot("Steady mix", text.format("100.0%"), spy)
+    assert resting["invested"] == "0%" and resting["weights"] == {"BIL": 1.0}
+    assert resting["value"] == pytest.approx(100_100) and resting["spy"] == pytest.approx(101_000)
+    assert s.bot("Steady mix", text.format("60.0%, SPY 25.0%, IEF 15.0%"), spy)["invested"] == "40%"

@@ -34,8 +34,8 @@ The original build specification is in [docs/PROJECT_SPECIFICATION.md](../docs/P
 
 ## Where it stands now
 
-**The question now is whether any rule beats the market on days nobody has seen yet.** Five rules are frozen: their code and settings can't change, and each refuses to run if they do. The first four held up
-in backtests and are scored from 2026-11-02 on; the fifth from 2026-11-06, after costs, and the verdict for each is written in its config before any result:
+**The question now is whether any rule beats the market on days nobody has seen yet.** Six rules are frozen: their code and settings can't change, and each refuses to run if they do. The first four held up
+in backtests and are scored from 2026-11-02 on; the fifth from 2026-11-06 and the sixth from 2027-01-04, after costs, and the verdict for each is written in its config before any result:
 
 | Tracker | The rule | Verdict after | Report |
 |---|---|---|---|
@@ -44,9 +44,10 @@ in backtests and are scored from 2026-11-02 on; the fifth from 2026-11-06, after
 | v30 Rotation | Keep the strongest groups of stocks and ETFs (growth, real assets, defensive), in four weekly sleeves | 1,260 sessions | `artifacts/reports/rotation_track/tracker.md` |
 | v32 ETF rotation | The same group choice with ETFs only and no stock picking | 1,260 sessions | `artifacts/reports/etf_rotation_track/tracker.md` |
 | v36 ETFs held equally | The rotation's 13 ETFs in equal amounts, reset each quarter; it claims steadier returns than SPY, not more | 1,260 sessions | `artifacts/reports/etf_equal_track/tracker.md` |
+| v39 Steady mix | SPY, Treasuries, gold and commodities at equal risk, each in T-bills while it trends down; it claims a steadier ride than SPY, not more money | 1,260 sessions | `artifacts/reports/steady_mix_track/tracker.md` |
 
-Beside them, the swing trackers score other rules each night (the news desk, quality, momentum and trend rules), and
-the live paper session still runs the evolved trading bots against Flip and Hold every weekday.
+Beside them, the swing trackers score other rules each night (the news desk, quality and volatility rules). The live paper
+session runs only Flip and Hold since 2026-12-30, when the nine trading strategies were retired (v39 below).
 
 **One page for everything:** `artifacts/reports/summary/latest.md` (`python scripts/trackers/tracker_summary.py`). It shows each
 investing rule as a bot with $100,000 of pretend money next to the same money in SPY, what each bot holds, every rule
@@ -64,7 +65,7 @@ rule's backtest return a year, and during market hours an estimate from the late
 4. When the session ends it puts the PC back to sleep, unless someone is using it.
 
 Logs: `artifacts/reports/swing_track/runs.log` and `paper_morning.log` beside it. Each tracker's rule and tests are in
-the v20 (Fed drift), v23 (earnings quality) and v27 (both rotations and v36) sections below.
+the v20 (Fed drift), v23 (earnings quality), v27 (both rotations and v36) and v39 (Steady mix) sections below.
 
 **What the numbers mean.** Days this few say almost nothing; nothing before a tracker's verdict counts as evidence,
 and paper profit on the trading bots isn't evidence of an edge. In backtests, the best of these rules beat holding the
@@ -417,7 +418,7 @@ crash, `--resume`:
 
 ### Paper trading on live prices (Alpaca)
 
-Paper trading on **live market prices** from Alpaca: ten frozen bots plus a
+Paper trading on **live market prices** from Alpaca: ten frozen bots (only the coin flip since 2026-12-30) plus a
 buy-and-hold benchmark, with a live page that opens automatically. **Market data only.**
 Atlas reads prices from two GET endpoints on `data.alpaca.markets` and contains no code
 that can place an order at Alpaca or anywhere else. Every order and fill is simulated by
@@ -488,8 +489,9 @@ hours, so they run in their own window or in the background.
   day 1, $14,285.71 each, and each bot trades only its own share. At the close, open
   positions are sold at the bid, after costs. Each bot starts the next day with exactly
   what it ended with, so its capital grows and shrinks with its own P&L. The ledger is
-  `artifacts/paper/fund_ledger.json`. Changing the bot lineup requires `--reset-fund`,
-  which archives the old ledger rather than deleting it. The benchmark gets a fresh
+  `artifacts/paper/fund_ledger.json`. A bot left out of the lineup is retired: its history stays,
+  its money sits in the fund as cash, and if it is listed again it carries on from there. Adding or
+  changing a bot requires `--reset-fund`, which archives the old ledger rather than deleting it. The benchmark gets a fresh
   equal share each day. Atlas does not read the Alpaca account balance; it only reads market
   data.
 * **Trading hours.** The session waits for 09:30 ET, trades until 16:00 ET, then writes
@@ -1310,6 +1312,79 @@ from data the agent has already received:
 If fewer than 5 agents pass the gates, nothing weak is promoted. Under `hold` the run
 stops and keeps the current population. Under `explore` the open slots get fresh random
 agents, labeled as such.
+
+## v39: seven public bot projects, and what to keep
+
+**The question.** On 2026-12-30 the user asked for the ideas in seven public GitHub projects (AI-Trader, QuantDinger, OpenAlice, OctoBot,
+ai_quant_trade, PowerTrader_AI and Harvard-Algorithmic-Trading-with-AI) to be used to make the bots profitable, and for the bad bots to
+go. The tests, pass marks and removal rules were written down before any result. Everything is after costs. The futures data, the crypto
+data and the test scripts live outside this repo, with the project's shared files (`seven-repo-study`).
+
+**The seven projects' rules.** On the S&P 500 none beat simply holding. On Bitcoin and Ether several trend
+rules did better than holding, but not by enough to rule out luck. Spread over 34 futures markets, three trend rules passed.
+
+| Where | Best result | Holding |
+|---|---|---|
+| S&P 500, 1982-2026, 12 rules | Sharpe 0.41 (Bollinger) | 0.47 |
+| Bitcoin and Ether since 2017, 15 rules | Sharpe 1.13 (turtle, Bitcoin) with a worst fall of 54% to holding's 83%, but not clear of luck (t 2.6, the bar was 3) | 0.73 |
+| 34 futures markets at equal risk, 1972-2026 | Sharpe 0.95 (SMA 10/30 and MA 120), t above 6 | 0.51 |
+| Averaging down into falling coins (PowerTrader, OctoBot's smart DCA) | +4.7% and -3.5% a year | +29.7% a year (Bitcoin) |
+
+Trend rules work when spread over many unrelated markets, and not on one. The language-model traders can't be tested on history, because
+the models have read it. OpenAlice ships no strategy.
+
+**Our own rules on markets they had never seen.** The futures bot's rules ran unchanged on 108 futures markets it had never used,
+1988 to March 2024. Equal risk with a trend rule passed (Sharpe 0.46, t 2.8, both halves positive). Trend, carry, both together and the
+stacked version all failed, because 18 of the markets are expensive to trade; on the 90 cheaper ones all of them made money. At double
+costs everything failed. Two more ideas failed their pass marks and weren't built: adding 28 more US markets, and mixing in the currency book.
+
+**The Steady mix.** The rule that held up needs a futures account and borrowing, so it was tested once more as four ETFs without
+borrowing, on futures prices as stand-ins: equal risk in the S&P 500, 10-year Treasuries, gold and commodities, each parked in T-bills while its
+trend is down, decided weekly.
+
+| 1984-2026, after costs and fund fees | Return/yr | Sharpe | Worst fall |
+|---|---|---|---|
+| Steady mix | +8.0% | 0.73 | -10.5% |
+| the same at double costs | +7.6% | 0.66 | -10.5% |
+| S&P 500 | +11.0% | 0.47 | -58% |
+
+It passed, but it is a steadier ride and not more money: since 2006 it made +5.8% a year to the market's +9.8%. Its lead was thin lately
+(Sharpe 0.57 to 0.51 from April 2024, and just under the market at double costs), and roughly 40 rules were tried in this study.
+
+**On the real ETFs it was weaker.** Once the rule was fixed, the same code ran on the ETFs' own prices:
+
+| Real ETF prices, after costs, to 2026-12-29 | Return/yr | Sharpe | Worst fall |
+|---|---|---|---|
+| Steady mix from 2017-07-03 | +7.6% | 0.74 | -8.7% |
+| SPY | +14.2% | 0.68 | -33.8% |
+| Steady mix from 2024-04-01 | +7.2% | 0.41 | -7.2% |
+| SPY | +14.6% | 0.65 | -18.8% |
+
+So on real ETF prices it would have missed the pass mark for the newest stretch, which it met on futures prices. The likely reason is the commodity
+part, since DBC holds mostly energy and the test used an equal-risk basket; that wasn't checked. The rule was left as it was, because changing it
+now would be fitting it to the days it failed. It is tracked to find out, not because it is proven. It is
+frozen as [configs/steady_mix_track_v39.yaml](../configs/steady_mix_track_v39.yaml) (`python scripts/trackers/v39_steady_mix_track.py`),
+scored from 2027-01-04, with its verdict after 1,260 sessions.
+
+**What was retired.** A bot goes if its long test earns less than T-bills; if its long test and its newest unseen stretch both have a lower Sharpe than the
+S&P 500; if 20 or more paper sessions lost money and no long test shows an edge; or if it hasn't traded in 20 sessions.
+
+| Bot | Paper result | Why |
+|---|---|---|
+| Momentum | -$3,029 of $10,000 in 40 sessions | lost, no edge in any long test |
+| Random | -$1,846 | a control that has made its point; Flip does the same job |
+| MomentumEvo, MeanRevert, TrendFollow, Pullback, SmartHold | -$578, -$499, -$409, -$254, -$4 | lost, no edge in any long test |
+| Liquidity, Regime | $0 | never traded |
+| dual momentum top 3 on 300 companies | -24.1% in 41 days (Hold -0.2%) | its long test leaned on a few AI and EV winners among survivors; a judgement call |
+| 6-month momentum top 3, both stock lists | -19.5% and -2.0% (Hold +2.5% on the first) | lost to Hold on the second list in the long tests |
+| dual momentum on 16 ETFs, plain and with caps | -14.6% and -8.3% (Hold -3.7%) | no edge without SMH in the list |
+| 200-day trend filter | -0.6% (Hold +2.5%) | Hold's Sharpe for less return |
+| Kalshi quoting | -$187 on 3,067 fills | live record only: its history test shows a profit, so this is a judgement call |
+| Kalshi score-watch, soccer only | -$355 in all | goals taken back on review |
+
+Nothing was deleted: the nine trading bots' files and code stay as they were, the swing rules sit under `retired:` in their configs with the other rules' fingerprints
+unchanged, and the Kalshi parts are switched off in one line each. Flip lost $505 and stays because it is a permanent yardstick. The five
+older frozen trackers stay until their own verdicts.
 
 ## How the simulator works
 

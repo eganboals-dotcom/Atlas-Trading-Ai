@@ -1,4 +1,8 @@
-# The live bots
+# The day-trading bots
+
+**Retired on 2026-12-30, except Flip and Hold.** After 40 live paper sessions every strategy below was behind where it started or had
+never traded, and none had an edge in the long tests either ("v39" in [docs/HISTORY.md](../docs/HISTORY.md)). Their files stay here so past results
+still map to the exact bot that made them. See "Bringing one back" at the end.
 
 Each bot is a separate, deterministic program: fixed strategy code plus fixed parameters. No AI model
 is consulted while they trade. The same market data and the same settings always produce the same
@@ -19,7 +23,7 @@ to Alpaca or any other broker.
 | **Flip** (permanent) | `CoinFlipBaseline` | fixed | Every 5 minutes, flips a fair coin per symbol: hold 1 share or none. |
 | **Hold** (permanent) | `BuyAndHoldBaseline` | fixed | Buys an equal-weight basket at the open and holds it. This is the benchmark and is not ranked. |
 
-`live_lineup_v2.json` is the current lineup: ranks 0–2 are the three v1 bots, unchanged, and ranks 3–5 are
+`live_lineup_v2.json` is the last lineup: ranks 0–2 are the three v1 bots, unchanged, and ranks 3–5 are
 the slow bots (the best of each slow family that survived the last walk-forward fold; opening-range and
 intraday-momentum bots died out). The walk-forward found **no out-of-sample edge over Hold** for the slow
 bots; they are in the lineup to watch. Every slow bot is long-only and flat before the close.
@@ -34,3 +38,20 @@ These bots were evolved on **synthetic** data, so real-market results show how t
 not proof of an edge. To change a bot, evolve a new lineup and save it as a new file (for example
 `live_lineup_v2.json`). Never edit an existing file, so past results always map to the exact bot
 that produced them.
+
+## Bringing one back
+
+Outside market hours, add its line to `shadows:` in `configs/paper_live.yaml`. It carries on with the cash it had left. These are the lines as they ran:
+
+```yaml
+shadows:
+  - {name: Liquidity, source: checkpoint, path: bots/live_lineup_v2.json, rank: 0}
+  - {name: Regime, source: checkpoint, path: bots/live_lineup_v2.json, rank: 1}
+  - {name: MomentumEvo, source: checkpoint, path: bots/live_lineup_v2.json, rank: 2}
+  - {name: Momentum, source: baseline, baseline: baseline_momentum}
+  - {name: MeanRevert, source: baseline, baseline: baseline_mean_reversion}
+  - {name: Random, source: baseline, baseline: baseline_random}
+  - {name: TrendFollow, source: checkpoint, path: bots/live_lineup_v2.json, rank: 3}
+  - {name: Pullback, source: checkpoint, path: bots/live_lineup_v2.json, rank: 4}
+  - {name: SmartHold, source: checkpoint, path: bots/live_lineup_v2.json, rank: 5}
+```

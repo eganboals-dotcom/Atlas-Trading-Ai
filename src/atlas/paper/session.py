@@ -4,7 +4,7 @@ Live-style market data goes through the same validation, features, and frozen ag
 research. Order proposals go through the independent risk manager into the internal
 ``PaperBroker`` only.
 
-Accounts: one **champion**, up to ten **shadows** for comparison, and a buy-and-hold
+Accounts: at most one **champion**, up to ten **shadows** for comparison, and a buy-and-hold
 **benchmark**. Each has its own paper broker, ledger, and risk state. Agents are frozen:
 nothing in this module trains or mutates a model.
 
@@ -323,7 +323,8 @@ class PaperSession:
         if not_allowed:
             raise HealthCheckError(f"feed symbols {not_allowed} are not in risk.allowed_symbols")
 
-        sources = [(self.cfg.candidate.name or "champion", "champion", self.cfg.candidate)]
+        champion = self.cfg.candidate
+        sources = [] if champion is None else [(champion.name or "champion", "champion", champion)]
         # Permanent accounts are always added here and can't be removed (or duplicated) by any config.
         shadows = [s for s in self.cfg.shadows
                    if not (s.source == "baseline" and s.baseline in PERMANENT_BASELINES.values())]
@@ -442,10 +443,15 @@ class PaperSession:
                               for s in self.symbols if (q := market.quote(s)) is not None}
         bots = [x for x in accounts if x["role"] != "benchmark"]
         if self.fund is not None and bots:
+            # Retired bots' leftover cash stays in the fund, so dropping a loser never hides its loss.
+            out = self.fund.retired([x["account"] for x in bots], self.session_date).values()
+            cash, lost = sum(r["cash"] for r in out), sum(r["cash"] - r["inception"] for r in out)
             snap["fund"] = {
                 "total_capital": self.cfg.fund.total_capital, "bots": len(bots),
-                "start_today": sum(x["start_capital"] for x in bots), "equity": sum(x["equity"] for x in bots),
-                "day_pnl": sum(x["net_pnl"] for x in bots), "total_pnl": sum(x["total_pnl"] for x in bots),
+                "retired_bots": len(out), "retired_cash": cash,
+                "start_today": sum(x["start_capital"] for x in bots) + cash,
+                "equity": sum(x["equity"] for x in bots) + cash,
+                "day_pnl": sum(x["net_pnl"] for x in bots), "total_pnl": sum(x["total_pnl"] for x in bots) + lost,
                 "days_settled": self.fund.days_traded(),
             }
         tmp = self.dir / "live.json.tmp"

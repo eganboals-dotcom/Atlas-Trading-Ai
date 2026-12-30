@@ -159,7 +159,8 @@ class PaperConfig(Strict):
     simulator_config: Path
     risk_config: Path
     feed: FeedConfig
-    candidate: CandidateSource
+    # Required, but may be null: only the shadows and the permanent bots (Flip, Hold) trade then.
+    candidate: CandidateSource | None
     shadows: list[CandidateSource] = Field(default_factory=list, max_length=10)
     agent_limits: AgentLimits
     decision_interval_ms: PosF

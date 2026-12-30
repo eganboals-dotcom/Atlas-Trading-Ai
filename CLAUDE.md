@@ -33,8 +33,11 @@ review is `docs/READINESS_REVIEW.md` (verdict: NOT READY).
 - **Frozen bots.** Bots don't train during paper sessions. Training happens offline (`evolve`,
   `walkforward`, `train-ppo`).
 - **Fund.** Each bot trades only its share of `fund.total_capital`. Its capital compounds day to day through
-  `artifacts/paper/fund_ledger.json`. Never edit the ledger by hand. Use `--reset-fund` only when the user asks
+  `artifacts/paper/fund_ledger.json`. A bot left out of the lineup is retired: its cash stays in the fund, and it carries on
+  from there if it is listed again. Never edit the ledger by hand. Use `--reset-fund` only when the user asks
   for a fresh split; it archives the old ledger.
+- **Retired strategies.** The nine day-trading bots were retired at the user's request on 2026-12-30 (docs/HISTORY.md, v39).
+  Don't put one back, or add a new one, unless it beats Hold after costs on data it wasn't built on, or the user asks.
 - **Honest results.** The bots were evolved on synthetic data. Don't describe paper P&L as evidence of
   an edge.
 

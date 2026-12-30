@@ -48,3 +48,27 @@ rules:
     universe: stocks30
     family: vol_target
     genome: {mode: 0.0, trend_filter: 0.0, trend_n: 200, vol_n: 20, target_vol: 0.15}
+
+# Retired on 2026-12-30: no longer scored. The rules above are untouched, so the record of the others carries on.
+# To bring one back, delete it here; the next run scores it from start_date as if it had never stopped.
+retired:
+  - name: "dual momentum top 3 (12-1 months)"
+    universe: etf16
+    retired: 2026-12-30
+    reason: "-14.61% after 41 days (Hold -3.69%); in the long tests it beat Hold only on lists that included SMH"
+  - name: "dual momentum + 200-day trend + 15% vol cap"
+    universe: etf16
+    retired: 2026-12-30
+    reason: "-8.25% after 41 days (Hold -3.69%); no long test showed an edge that held on more than one list"
+  - name: "6-month momentum top 3"
+    universe: stocks30
+    retired: 2026-12-30
+    reason: "-19.45% after 41 days (Hold +2.47%); it beat Hold on this list in the long tests and lost on the second"
+  - name: "6-month momentum top 3"
+    universe: stocks30b
+    retired: 2026-12-30
+    reason: "-1.99% after 41 days; in the long tests +5.0% a year against Hold's +11.7%"
+  - name: "200-day trend filter"
+    universe: stocks30
+    retired: 2026-12-30
+    reason: "-0.56% after 41 days (Hold +2.47%); about Hold's Sharpe for less return in the long tests"

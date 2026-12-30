@@ -431,7 +431,7 @@ def evaluate_gates(cfg: ReadinessConfig, ev: dict[str, Any], drills: list[DrillR
             f"beat benchmark in {pos}")
     else:
         add("paper.vs_benchmark", "Paper trading", "Champion net P&L positive over the paper period", "MISSING",
-            "no paper sessions")
+            "no paper sessions with a champion")
 
     # Risk and operations
     halts = [(r["session"], a["account"], a["halted"]) for r in sessions for a in r["accounts"] if a["halted"]]

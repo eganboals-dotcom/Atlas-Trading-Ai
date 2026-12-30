@@ -18,17 +18,19 @@ REPORTS = Path("artifacts/reports")
 SPY = Path("data/processed/swing_track/SPY.parquet")
 LOG = REPORTS / "swing_track" / "runs.log"
 SWING = ("swing_track", "swing_track_news", "swing_track_fund", "swing_track_u300", "swing_track_signals", "swing_track_v12")
-TABLES = {"quality_track": "Earnings quality", "rotation_track": "Rotation", "etf_rotation_track": "ETF rotation", "etf_equal_track": "ETFs held equally"}
+TABLES = {"quality_track": "Earnings quality", "rotation_track": "Rotation", "etf_rotation_track": "ETF rotation", "etf_equal_track": "ETFs held equally",
+          "steady_mix_track": "Steady mix"}
+CASH = "BIL"  # T-bills: a holding, but not money invested
 STAT_LINES = ("- Next decision", "- Events:", "- Other windows:")  # the FOMC report's figures, not problems
 LONG = 60  # the trackers themselves show annual figures only after this many days
 OUT = REPORTS / "summary" / "latest.md"
-BARS = (Path("data/processed/swing_track_u300"), Path("data/processed/rotation_track"))
+BARS = (Path("data/processed/swing_track_u300"), Path("data/processed/rotation_track"), Path("data/processed/steady_mix"))
 WATCHED_FROM = date(2026, 10, 27)  # the frozen trackers' bars; older moves can't touch a score
 BIG_MOVE = 0.45
 VOLUME_SURGE = 2.5  # a real crash this size trades far more than the day before; a spin-off or missed split doesn't
 START = 100_000.0  # each investing bot's pretend money
 BOTS_JSON = REPORTS / "summary" / "bots.json"  # the leaderboard window's investing tab reads this
-# Each rule's return a year on history, 2019-01-24 to 2026-01-29 after costs, from the v23, v29 and v31 sections of docs/HISTORY.md.
+# Each rule's return a year on history, 2019-01-24 to 2026-01-29 after costs, from the v23, v29, v31 and v39 sections of docs/HISTORY.md.
 BACKTEST_SPY = 0.166
 BACKTEST = {
     "Earnings quality": dict(per_year=0.231, note="v23 on 300 surviving large companies; +24.3% with the failed companies added (v31), "
@@ -40,6 +42,9 @@ BACKTEST = {
                                               "with steadier returns"),
     "ETFs held equally": dict(per_year=0.159, note="v34's side result, seen before v36 was frozen, so an estimate and not a test: a Sharpe of 1.12 "
                                                    "and a worst fall of 19.5%, against SPY's 0.75 and 33.8%, with gold's 2025 rally in it"),
+    "Steady mix": dict(per_year=0.101, note="v39, on futures prices standing in for its four ETFs: a Sharpe of 1.14 and a worst fall of 7.0%, against SPY's "
+                                            "0.75 and 33.8%. On the ETFs' own prices it was weaker: +7.6% a year from July 2017 "
+                                            "to SPY's +14.2%, and since April 2024 a Sharpe of 0.41 to 0.65"),
 }
 
 
@@ -108,7 +113,7 @@ def bot(label: str, text: str, spy: pl.DataFrame) -> dict:
     held = weights(text)  # every sleeve together; the text's "invested N%" is only the newest sleeve's budget
     moved = spy_return(spy, row["first"], row["last"]) if row else None
     return dict(name=label, value=START * (1 + row["ret"]) if row else START, spy=START * (1 + moved) if moved is not None else START,
-                invested=f"{min(sum(held.values()), 1.0):.0%}" if held else "100%", holds=holdings(text), since=row["first"] if row else None, weights=held)
+                invested=f"{min(sum(x for s, x in held.items() if s != CASH), 1.0):.0%}" if held else "100%", holds=holdings(text), since=row["first"] if row else None, weights=held)
 
 
 def closes(symbols: list[str], day: date) -> dict[str, float]:

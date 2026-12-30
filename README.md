@@ -4,24 +4,27 @@ A research platform that tests trading and investing rules honestly, on days the
 survive forward on real prices with pretend money. **Nothing here trades real money, and there is no code that can.**
 
 Atlas began as a 50-agent evolutionary day-trading AI. Those bots lost to trading costs, so the work moved to slower
-investing rules, each tested against written-down rules before its result was seen. Five rules are now frozen and
-scored every night on new market days. The day-trading bots still run each weekday on live prices as a working
-system, not as evidence of an edge. How the platform was built, and the full write-up of every test, is in
+investing rules, each tested against written-down rules before its result was seen. Six rules are now frozen and
+scored every night on new market days. The nine day-trading bots were retired on 2026-12-30, after 40 losing or idle live
+sessions; a coin flip and buy-and-hold still trade on paper each weekday, as the yardsticks any new bot has to beat. How the platform was built, and the full write-up of every test, is in
 [docs/HISTORY.md](docs/HISTORY.md).
 
 > **Safety:** no broker integration and no order-placing code exist. Only five read-only modules may use the network
 > (Alpaca market data, a local AI model, the optional Claude reader, SEC EDGAR and FINRA), and
 > `tests/test_paper_cannot_trade_live.py` enforces it.
 
-## Where it stands (November 2026)
+## Where it stands (December 2026)
 
-- **No rule has beaten the market convincingly.** 38 numbered tests on 2019 to 2026 history. A few beat holding the
+- **No rule has beaten the market convincingly.** 39 numbered tests on 2019 to 2026 history. A few beat holding the
   same companies, but none reliably beat SPY, the index anyone can buy.
-- **Five rules are frozen and tracked forward.** Their verdicts come after about five years of new days, around 2031.
+- **Six rules are frozen and tracked forward.** Their verdicts come after about five years of new days, around 2031.
   Until then their numbers say almost nothing.
+- **The newest, the Steady mix (v39), aims for a calmer ride, not more money.** In a test on 1984 to 2026 prices it made
+  +8.0% a year to the S&P 500's +11.0%, and its worst fall was 10.5% to the market's 58%. On real ETF prices since April
+  2024 it trailed SPY even after allowing for risk (Sharpe 0.41 to 0.65), so it is on trial, not proven.
 - **The investing bots** show each frozen rule as an account of $100,000 of pretend money next to the same money in SPY.
-- **The day-trading bots** trade a $100,000 paper fund on live Alpaca prices every weekday. They were evolved on
-  synthetic data and lose about what they pay in spreads.
+- **The losing bots are gone.** All nine day-trading strategies, six swing rules, and two parts of the Kalshi desk stopped
+  trading on 2026-12-30 ([docs/HISTORY.md](docs/HISTORY.md), "v39"). Each can be brought back by undoing one line.
 
 ## What it found
 
@@ -38,6 +41,8 @@ system, not as evidence of an edge. How the platform was built, and the full wri
   holding.
 - **The one new pattern was risk, not edge.** Last week's losers beat last week's winners by 16 points a year (v38),
   but swung half again as much as holding, lost to SPY, and fell below holding at 10 bps a trade.
+- **Popular bot projects don't have it either.** The trading rules in seven public GitHub projects were tested on real
+  history after costs (v39). None beat holding the S&P 500, and none clearly beat holding Bitcoin.
 
 [![Training scores vs unseen days](docs/report/figures/1_backtest_vs_unseen.png)](docs/report/README.md)
 
@@ -54,16 +59,18 @@ costs, against SPY's +16.6% a year.
 | v30 Rotation | The strongest groups of stocks and ETFs (growth, real assets, defensive), in four weekly sleeves | +30.7% for the monthly form; the tracked form never ran on history | 2026-11-02 | 1,260 sessions |
 | v32 ETF rotation | The same group choice with ETFs only | +17.1%, an estimate made after freezing | 2026-11-02 | 1,260 sessions |
 | v36 ETFs held equally | The rotation's 13 ETFs in equal amounts, reset each quarter; it claims steadier returns than SPY, not more | +15.9%, an estimate seen before freezing | 2026-11-06 | 1,260 sessions |
+| v39 Steady mix | SPY, Treasuries, gold and commodities at equal risk, each swapped for T-bills while it trends down; no borrowing. It claims a steadier ride than SPY, not more money | +10.1%, on futures prices standing in for the ETFs | 2027-01-04 | 1,260 sessions |
 
 Most of these figures come from lists of companies that survived to 2026, which flatters every rule; v31 rebuilt the
 list with the companies that failed, and earnings quality still beat holding there but passed only 4 of 6 tests. The configs are
 [fomc_track_v21](configs/fomc_track_v21.yaml), [quality_track_v24](configs/quality_track_v24.yaml),
-[rotation_track_v30](configs/rotation_track_v30.yaml), [etf_rotation_track_v32](configs/etf_rotation_track_v32.yaml) and
-[etf_equal_track_v36](configs/etf_equal_track_v36.yaml).
+[rotation_track_v30](configs/rotation_track_v30.yaml), [etf_rotation_track_v32](configs/etf_rotation_track_v32.yaml),
+[etf_equal_track_v36](configs/etf_equal_track_v36.yaml) and [steady_mix_track_v39](configs/steady_mix_track_v39.yaml).
 
 Beside them, the swing trackers score earlier rules the same way each night: quality, momentum, trend, earnings
 surprises, short interest and the news desk, whose readers (fixed keyword rules and a free AI model on this PC) turn
-headlines into a briefing before each open.
+headlines into a briefing before each open. Six of those rules, all momentum or trend, were retired on 2026-12-30: they
+are listed under `retired:` in their configs, and the reports keep their last scores.
 
 ## The two kinds of bots
 
@@ -72,11 +79,12 @@ page for everything: each frozen rule as a $100,000 account beside the same mone
 tracked rule against Hold and SPY, and anything that needs a person to look. The leaderboard window's Investing bots tab
 shows the same, with a chart since the start and, during market hours, an estimate from the latest trades.
 
-**Day-trading bots.** Ten bots share a $100,000 paper fund, $10,000 each to start, and each one's capital compounds
-with its own results in `artifacts/paper/fund_ledger.json`. Six are evolved (Liquidity, Regime, MomentumEvo, TrendFollow,
-Pullback, SmartHold, frozen in [bots/live_lineup_v2.json](bots/live_lineup_v2.json) and explained in
-[bots/README.md](bots/README.md)), three are textbook baselines (Momentum, MeanRevert, Random), and Flip, a coin flip,
-is permanent. Hold, the buy-and-hold benchmark, runs beside them with a fresh share each day. Prices are Alpaca's free
+**Day-trading bots.** Two yardsticks are left: Flip, a coin flip, and Hold, buy-and-hold, which are permanent. The nine
+strategies that ran beside them until 2026-12-30 are retired and explained in [bots/README.md](bots/README.md). The paper
+fund began as $100,000 split across ten bots; each bot's capital compounds with its own results in
+`artifacts/paper/fund_ledger.json`, and what the retired ones had left stays in the fund as cash, so its total still shows
+their losses. Hold gets a fresh share each day. The session is still worth running: it records the live prices any new
+bot would be tested on. Prices are Alpaca's free
 real-time IEX quotes and trades, polled; every order and fill is simulated by Atlas's own paper broker, and positions
 are sold at the bid at the close. Each day's report is `artifacts/paper/live_<date>/daily_report.md`, and the
 leaderboard window shows the session live.
@@ -119,6 +127,7 @@ measure something rather than pass or fail a rule. A failed test stays failed. T
 | v35 | Annual reports that barely changed ("Lazy Prices") | Failed 3 of 6 |
 | v37 | Eight price forecasters, naive to foundation models | All failed; none beat SPY |
 | v38 | Last week's losers, with the failed companies in | Failed 4 of 7 |
+| v39 | The rules in seven public bot projects, then our own bots on markets they never saw | None clearly beat holding the S&P 500 or Bitcoin; equal risk with a trend rule held up, frozen as the Steady mix |
 
 v26 counted 25 rules tried; with at least 14 more since, the bar for telling a result from luck is a little higher than
 it shows.
@@ -210,7 +219,7 @@ src/atlas/
   news/            the news desk: headlines, readers, the briefing
   dashboard/       the leaderboard window and the optional browser page, read-only
   agents/, evolution/, evaluation/, learning/, environment/, data/   the original platform
-bots/              the frozen day-trading lineup
+bots/              the retired day-trading bots, frozen as they ran
 scripts/           launchers and the scheduled task's scripts; trackers/ (frozen rules); research/ (one-off tests)
 tests/             pytest suites, about 480 tests
 docs/              the write-up (report/), HISTORY.md, the original specification, the readiness review

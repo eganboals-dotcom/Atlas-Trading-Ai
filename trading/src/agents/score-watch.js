@@ -207,3 +207,10 @@ export const SPORTS = {
   [ESPORTS_TYPE]: { kind: esportsKind, state: (m, d) => esportsState(d, m.details), decide: esportsDecision },
   [TABLE_TENNIS_TYPE]: { kind: tableTennisKind, state: (m, d) => tableTennisState(d), decide: tableTennisDecision }
 };
+// The milestone types to watch but not trade, from --skip=soccer (or tennis, esports, table; several with commas).
+export function skippedTypes(skip = '') {
+  const names = skip.split(',').filter(Boolean), types = Object.keys(SPORTS), nameOf = type => type.split('_')[0];
+  const unknown = names.filter(n => !types.some(t => nameOf(t) === n));
+  if (unknown.length) throw new Error(`Unknown sport in --skip: ${unknown.join(', ')}`);
+  return new Set(types.filter(t => names.includes(nameOf(t))));
+}

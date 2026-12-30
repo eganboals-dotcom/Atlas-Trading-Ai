@@ -58,6 +58,21 @@ def test_rules_cannot_change_after_the_first_run(tmp_path) -> None:
             check_frozen(changed)
 
 
+def test_a_rule_can_be_retired_but_not_changed(tmp_path) -> None:
+    keep = {**make_cfg(tmp_path).rules[0].model_dump(), "name": "keep"}
+    rules = [make_cfg(tmp_path).rules[0].model_dump(), keep]
+    write_data(make_cfg(tmp_path))
+    before = track(make_cfg(tmp_path, rules=rules)).with_suffix(".json")
+    kept = json.loads(before.read_text(encoding="utf-8"))["universes"]["u"]["rows"]["keep"]
+    gone = {"name": "mom", "universe": "u", "retired": date(2018, 1, 2), "reason": "lost money"}
+    report = track(make_cfg(tmp_path, rules=rules, retired=[gone]))  # the frozen fingerprint still matches
+    rows = json.loads(report.with_suffix(".json").read_text(encoding="utf-8"))["universes"]["u"]["rows"]
+    assert set(rows) == {"Hold", "keep"} and rows["keep"] == kept
+    assert "* mom (u), 2018-01-02: lost money" in report.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="not one of the tracked rules"):
+        make_cfg(tmp_path, retired=[{**gone, "name": "typo"}])
+
+
 def test_todays_bar_counts_only_once_it_is_final() -> None:
     def at(h, m):
         return datetime(2026, 10, 29, h, m, tzinfo=MARKET_TZ).astimezone(UTC)
